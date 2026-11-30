@@ -4,7 +4,9 @@ import com.orderprocessing.webui.client.AuthenticatedPlatformClient;
 import com.orderprocessing.webui.dto.PageResponse;
 import com.orderprocessing.webui.dto.PaginationLinks;
 import com.orderprocessing.webui.dto.OrderView;
+import com.orderprocessing.webui.dto.ReturnQueueView;
 import com.orderprocessing.webui.exception.BackendClientException;
+import com.orderprocessing.webui.fulfillment.PackingSlip;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.Map;
 
@@ -35,7 +38,28 @@ public class WarehouseController {
         model.addAttribute("orders", orders);
         model.addAttribute("warehousePagination",
                 PaginationLinks.forPage(orders, "/admin/warehouse", "page", Map.of()));
+        List<ReturnQueueView> requested = client.requestedReturns();
+        model.addAttribute("requestedReturns", requested == null ? List.of() : requested);
         return "admin/warehouse/index";
+    }
+
+    @GetMapping("/orders/{id}/slip")
+    public String slip(@PathVariable UUID id, Model model, RedirectAttributes redirect) {
+        try {
+            OrderView order = client.fulfillmentOrder(id);
+            if (order == null) {
+                redirect.addFlashAttribute("warning", "This order is not on the packing queue.");
+                return "redirect:/admin/warehouse";
+            }
+            model.addAttribute("slip", PackingSlip.from(order));
+            return "admin/warehouse/slip";
+        } catch (BackendClientException exception) {
+            if (exception.getStatus().value() == 403 || exception.getStatus().value() == 404) {
+                redirect.addFlashAttribute("warning", "This order is not on the packing queue.");
+                return "redirect:/admin/warehouse";
+            }
+            throw exception;
+        }
     }
 
     @PostMapping("/orders/{id}/pack")

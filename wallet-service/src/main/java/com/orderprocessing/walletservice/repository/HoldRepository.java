@@ -22,4 +22,6 @@ public interface HoldRepository extends JpaRepository<Hold, UUID> {
     long sumAmountByWalletAndStatus(@Param("walletId") UUID walletId, @Param("status") HoldStatus status);
 
     List<Hold> findByStatusAndCreatedAtBeforeOrderByCreatedAtAsc(HoldStatus status, Instant createdBefore, Pageable pageable);
+
+    List<Hold> findByWalletIdAndStatusOrderByCreatedAtDesc(UUID walletId, HoldStatus status);
 }

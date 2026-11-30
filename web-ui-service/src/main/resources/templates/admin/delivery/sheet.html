@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Read-only</p>
+            <h1>Handoff sheet</h1>
+            <p>This sheet does not ship or deliver the order. It does not add a rate.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/admin/delivery}">Back to queue</a>
+    </header>
+
+    <section class="surface surface--padded">
+        <p class="small muted mb-1">Order</p>
+        <p id="sheet-order" class="mono" th:text="${sheet.orderId()}">order</p>
+        <p class="small muted mb-1">Tracking reference</p>
+        <p id="sheet-tracking" class="mono" th:if="${sheet.hasTracking()}" th:text="${sheet.trackingReference()}">TRACK</p>
+        <p id="sheet-tracking-missing" th:unless="${sheet.hasTracking()}">No tracking reference is stored on this order.</p>
+    </section>
+
+    <section class="surface surface--padded mt-3" aria-label="Ship-to snapshot">
+        <h2>Ship to</h2>
+        <p th:if="${!sheet.shipTo().stored()}" class="small muted">No ship-to address was stored with this order.</p>
+        <dl th:if="${sheet.shipTo().stored()}">
+            <div><dt>Recipient</dt><dd id="sheet-recipient" th:text="${sheet.shipTo().shipRecipient()}">Recipient</dd></div>
+            <div><dt>Line 1</dt><dd id="sheet-line1" th:text="${sheet.shipTo().shipLine1()}">Line 1</dd></div>
+            <div th:if="${sheet.shipTo().shipLine2() != null}"><dt>Line 2</dt><dd th:text="${sheet.shipTo().shipLine2()}">Line 2</dd></div>
+            <div><dt>City</dt><dd id="sheet-city" th:text="${sheet.shipTo().shipCity()}">City</dd></div>
+            <div><dt>Region</dt><dd id="sheet-region" th:text="${sheet.shipTo().shipRegion()}">Region</dd></div>
+            <div><dt>Postal code</dt><dd id="sheet-postal" th:text="${sheet.shipTo().shipPostalCode()}">Postal</dd></div>
+            <div><dt>Phone</dt><dd id="sheet-phone" th:text="${sheet.shipTo().shipPhone()}">Phone</dd></div>
+            <div><dt>Country</dt><dd id="sheet-country" th:text="${sheet.shipTo().shipCountry()}">IR</dd></div>
+        </dl>
+    </section>
+</section>
+</html>

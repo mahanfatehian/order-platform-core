@@ -41,6 +41,7 @@
                 </div>
                 <div class="mt-2" th:replace="~{orders/_ship-to :: snapshot(${order})}"></div>
             </div>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/warehouse/orders/{id}/slip(id=${order.id()})}">Packing slip</a>
             <form class="queue-card__action" th:action="@{/admin/warehouse/orders/{id}/pack(id=${order.id()})}"
                   method="post" data-confirm="Pack this order? The customer will no longer be able to cancel it.">
                 <button class="btn btn-primary" type="submit">
@@ -51,19 +52,21 @@
     </section>
 
     <div class="mt-3" th:replace="~{fragments/pagination :: pagination(${orders}, ${warehousePagination}, 'Warehouse queue pages')}"></div>
-    <section class="surface surface--padded mt-3">
+    <section class="surface surface--padded mt-3" id="requested-returns">
         <h2>Requested returns</h2>
-        <p class="small muted">Paste the delivered order id. Accept puts the sold quantity back and refunds once. Reject leaves both alone.</p>
-        <form class="row g-2" method="post">
-            <div class="col-md-8">
-                <label class="form-label" for="return-order-id">Delivered order id</label>
-                <input id="return-order-id" name="id" class="form-control mono" required>
+        <p class="small muted">Oldest first. Opening this list does not refund. Accept puts the sold quantity back and refunds the capture once. Reject leaves both alone. The order stays delivered.</p>
+        <p th:if="${requestedReturns.isEmpty()}" id="return-queue-empty">No requested return is waiting.</p>
+        <article class="queue-card" th:each="row : ${requestedReturns}">
+            <div>
+                <strong class="mono" th:text="${row.orderId()}">order</strong>
+                <p class="small muted mb-0">Requested <span th:text="${#temporals.format(row.requestedAt(),'MMM d, HH:mm')}">time</span>. Status stays <span th:text="${row.orderStatus()}">DELIVERED</span>.</p>
             </div>
-            <div class="col-md-4 d-flex align-items-end gap-2">
+            <form class="d-flex gap-2" method="post">
+                <input type="hidden" name="id" th:value="${row.orderId()}">
                 <button class="btn btn-primary" type="submit" th:formaction="@{/admin/warehouse/returns/accept}">Accept</button>
                 <button class="btn btn-outline-secondary" type="submit" th:formaction="@{/admin/warehouse/returns/reject}">Reject</button>
-            </div>
-        </form>
+            </form>
+        </article>
     </section>
 </section>
 </html>

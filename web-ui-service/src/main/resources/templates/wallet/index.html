@@ -20,6 +20,23 @@
             <span class="metric__note">Unavailable until the order confirms or the hold is released</span>
         </article>
     </div>
+    <section class="surface table-responsive mt-3" th:if="${desk != null}" aria-labelledby="open-holds-title">
+        <h2 id="open-holds-title">Open holds</h2>
+        <p class="small muted">Each open hold is unavailable, not spent. Listing them does not reduce available again. There is no top-up here.</p>
+        <table class="table data-table">
+            <thead><tr><th>When</th><th>Amount</th><th>Currency</th><th>Order</th><th>State</th></tr></thead>
+            <tbody>
+            <tr th:each="hold : ${desk.holds()}">
+                <td th:text="${hold.createdAt()}">time</td>
+                <td th:text="${hold.amount()}">0</td>
+                <td th:text="${hold.currency()}">IRR</td>
+                <td class="mono" th:text="${hold.orderId()}">order</td>
+                <td th:text="${hold.label()}">Unavailable, not spent</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="small muted mb-0" th:if="${desk.holds().isEmpty()}">No open holds.</p>
+    </section>
     <p th:if="${balance == null}" id="wallet-missing">This account has no wallet yet. An administrator funds it. Checkout cannot spend a balance that does not exist.</p>
     <section class="surface table-responsive">
         <table class="table data-table">

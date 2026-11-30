@@ -5,6 +5,7 @@ import com.orderprocessing.webui.dto.OrderView;
 import com.orderprocessing.webui.dto.PageResponse;
 import com.orderprocessing.webui.dto.PaginationLinks;
 import com.orderprocessing.webui.exception.BackendClientException;
+import com.orderprocessing.webui.fulfillment.HandoffSheet;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -46,6 +47,25 @@ public class DeliveryController {
         model.addAttribute("shippedPagination", PaginationLinks.forPage(shippedOrders,
                 "/admin/delivery", "shippedPage", Map.of("packagedPage", boundedPackagedPage)));
         return "admin/delivery/index";
+    }
+
+    @GetMapping("/orders/{id}/sheet")
+    public String sheet(@PathVariable UUID id, Model model, RedirectAttributes redirect) {
+        try {
+            OrderView order = client.fulfillmentOrder(id);
+            if (order == null) {
+                redirect.addFlashAttribute("warning", "This order is not on the delivery queue.");
+                return "redirect:/admin/delivery";
+            }
+            model.addAttribute("sheet", HandoffSheet.from(order));
+            return "admin/delivery/sheet";
+        } catch (BackendClientException exception) {
+            if (exception.getStatus().value() == 403 || exception.getStatus().value() == 404) {
+                redirect.addFlashAttribute("warning", "This order is not on the delivery queue.");
+                return "redirect:/admin/delivery";
+            }
+            throw exception;
+        }
     }
 
     @PostMapping("/orders/{id}/ship")

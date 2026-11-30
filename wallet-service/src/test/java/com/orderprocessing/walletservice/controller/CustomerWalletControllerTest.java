@@ -14,6 +14,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -62,6 +63,25 @@ class CustomerWalletControllerTest {
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.booked").value(5000))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.available").value(3000))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.openHolds").value(2000));
+    }
+
+    @Test
+    void holdsAreReadForTheTokenOwnerAndAreNotMultiplied() throws Exception {
+        UUID owner = UUID.randomUUID();
+        UUID holdId = UUID.randomUUID();
+        UUID orderId = UUID.randomUUID();
+        when(ledger.openHoldsFor(owner)).thenReturn(List.of(new WalletLedger.OpenHold(
+                holdId, 2_000, "IRR", orderId, Instant.parse("2026-11-01T00:00:00Z"))));
+        Jwt token = Jwt.withTokenValue("t").header("alg", "none").claim("userId", owner.toString()).build();
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(token));
+
+        mvc.perform(get("/api/wallets/me/holds"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].amount").value(2000))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].currency").value("IRR"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].orderId").value(orderId.toString()));
+
+        verify(ledger).openHoldsFor(owner);
     }
 
     @org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity

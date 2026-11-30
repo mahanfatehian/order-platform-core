@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Read-only</p>
+            <h1>Packing slip</h1>
+            <p>This slip does not ship the order. It does not name a carrier price.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/admin/warehouse}">Back to queue</a>
+    </header>
+
+    <section class="surface surface--padded">
+        <p class="small muted mb-1">Order</p>
+        <p id="slip-order" class="mono" th:text="${slip.orderId()}">order</p>
+        <p class="small muted">This page does not pack the order and does not call the address book.</p>
+    </section>
+
+    <section class="surface table-responsive mt-3">
+        <table class="table data-table">
+            <thead><tr><th>Line</th><th>Quantity</th></tr></thead>
+            <tbody>
+            <tr th:each="line : ${slip.lines()}">
+                <td th:text="${line.name()}">Name</td>
+                <td th:text="${line.quantity()}">1</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="small muted mb-0" th:if="${slip.lines().isEmpty()}">This order has no lines on the snapshot.</p>
+    </section>
+
+    <section class="surface surface--padded mt-3" aria-label="Ship-to snapshot">
+        <h2>Ship to</h2>
+        <p th:if="${!slip.shipTo().stored()}" class="small muted">No ship-to address was stored with this order.</p>
+        <dl th:if="${slip.shipTo().stored()}">
+            <div><dt>Recipient</dt><dd id="slip-recipient" th:text="${slip.shipTo().shipRecipient()}">Recipient</dd></div>
+            <div><dt>Line 1</dt><dd id="slip-line1" th:text="${slip.shipTo().shipLine1()}">Line 1</dd></div>
+            <div th:if="${slip.shipTo().shipLine2() != null}"><dt>Line 2</dt><dd th:text="${slip.shipTo().shipLine2()}">Line 2</dd></div>
+            <div><dt>City</dt><dd id="slip-city" th:text="${slip.shipTo().shipCity()}">City</dd></div>
+            <div><dt>Region</dt><dd id="slip-region" th:text="${slip.shipTo().shipRegion()}">Region</dd></div>
+            <div><dt>Postal code</dt><dd id="slip-postal" th:text="${slip.shipTo().shipPostalCode()}">Postal</dd></div>
+            <div><dt>Phone</dt><dd id="slip-phone" th:text="${slip.shipTo().shipPhone()}">Phone</dd></div>
+            <div><dt>Country</dt><dd id="slip-country" th:text="${slip.shipTo().shipCountry()}">IR</dd></div>
+        </dl>
+    </section>
+</section>
+</html>

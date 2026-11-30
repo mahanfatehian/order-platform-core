@@ -23,6 +23,12 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 17 | [[Checkout tax quote]] | Checkout shows goods, tax, and the charged amount. A short balance includes the tax. |
 | 18 | [[Customer invoice]] | The customer opens the invoice copied from the order. No tax authority. |
 | 19 | [[Order payment capture]] | A verified order payment captures the matching hold once. It does not set order status. |
+| 20 | [[Tax desk]] | An administrator reads and sets the IR basis-point rate. A missing row is 0. An order that stored 0 stays 0. |
+| 21 | [[Packing slip]] | Warehouse can read the order snapshot. The slip does not pack and does not name a carrier price. |
+| 22 | [[Stock receipt journal]] | An administrator reads receipts newest first. The list does not change quantity or reserved quantity. |
+| 23 | [[Open holds]] | A customer sees only their open holds, labeled unavailable. The list does not spend them again. |
+| 24 | [[Delivery handoff sheet]] | Delivery can read the stored address and tracking reference. The sheet does not ship and adds no rate. |
+| 25 | [[Return queue]] | Warehouse sees requested returns oldest first. Reading the queue does not refund. The customer sees the recorded return. |
 
 ## Already written inside the money track
 

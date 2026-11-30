@@ -15,6 +15,7 @@ import com.orderprocessing.storeservice.service.CategoryService;
 import com.orderprocessing.storeservice.service.InventoryService;
 import com.orderprocessing.storeservice.service.ProductPictureService;
 import com.orderprocessing.storeservice.service.ProductService;
+import com.orderprocessing.storeservice.service.StockReceiptJournal;
 import com.orderprocessing.storeservice.service.StockReceiptService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -52,6 +53,7 @@ public class AdminStoreController {
     private final CategoryService categoryService;
     private final ProductPictureService pictureService;
     private final StockReceiptService stockReceiptService;
+    private final StockReceiptJournal stockReceiptJournal;
 
     @GetMapping("/products")
     public PageResponse<ProductDTO> products(
@@ -135,5 +137,12 @@ public class AdminStoreController {
                                              @Valid @RequestBody StockReceiptRequest request) {
         return stockReceiptService.receiveStock(productId, request.quantity(), request.reason(),
                 request.idempotencyKey());
+    }
+
+    @GetMapping("/receipts")
+    public PageResponse<StockReceiptResponse> receipts(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return stockReceiptJournal.list(page, size);
     }
 }

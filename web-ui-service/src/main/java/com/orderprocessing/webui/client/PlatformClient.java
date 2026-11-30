@@ -288,6 +288,12 @@ public class PlatformClient {
                 .headers(headers -> bearer(headers, token)).retrieve().body(new ParameterizedTypeReference<>() { });
     }
 
+    public OrderView fulfillmentOrder(String token, UUID id) {
+        return orders.get().uri("/api/orders/fulfillment/{id}", id)
+                .headers(headers -> bearer(headers, token))
+                .retrieve().body(OrderView.class);
+    }
+
     public PageResponse<OrderView> fulfillmentOrders(String token, int page, int size, String status) {
         if (!Set.of("CONFIRMED", "PACKAGED", "SHIPPED").contains(status)) {
             throw new IllegalArgumentException("Unsupported fulfillment queue status: " + status);
@@ -309,6 +315,19 @@ public class PlatformClient {
     public void rejectReturn(String token, UUID id) {
         orders.post().uri("/api/orders/{id}/return/reject", id).headers(headers -> bearer(headers, token))
                 .retrieve().toBodilessEntity();
+    }
+
+    public List<ReturnQueueView> requestedReturns(String token) {
+        List<ReturnQueueView> body = orders.get().uri("/api/orders/returns/requested")
+                .headers(headers -> bearer(headers, token))
+                .retrieve().body(new ParameterizedTypeReference<>() { });
+        return body == null ? List.of() : List.copyOf(body);
+    }
+
+    public ReturnView orderReturn(String token, UUID id) {
+        return orders.get().uri("/api/orders/{id}/return", id)
+                .headers(headers -> bearer(headers, token))
+                .retrieve().body(ReturnView.class);
     }
 
     public OrderView packOrder(String token, UUID id) {
@@ -435,6 +454,34 @@ public class PlatformClient {
 
     public List<WalletEntryView> myWalletEntries(String token) {
         return wallets.get().uri("/api/wallets/me/entries")
+                .headers(headers -> bearer(headers, token))
+                .retrieve().body(new ParameterizedTypeReference<>() { });
+    }
+
+    public List<OpenHoldView> myOpenHolds(String token) {
+        List<OpenHoldView> body = wallets.get().uri("/api/wallets/me/holds")
+                .headers(headers -> bearer(headers, token))
+                .retrieve().body(new ParameterizedTypeReference<>() { });
+        return body == null ? List.of() : List.copyOf(body);
+    }
+
+    public TaxRateView taxRate(String token) {
+        TaxRateView body = orders.get().uri("/api/admin/tax-rates")
+                .headers(headers -> bearer(headers, token))
+                .retrieve().body(TaxRateView.class);
+        return body == null ? new TaxRateView("IR", 0) : body;
+    }
+
+    public TaxRateView setTaxRate(String token, int rateBps) {
+        return orders.post().uri("/api/admin/tax-rates")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("rateBps", rateBps))
+                .retrieve().body(TaxRateView.class);
+    }
+
+    public PageResponse<StockReceiptView> stockReceipts(String token, int page, int size) {
+        return store.get().uri(uri("/api/store/admin/receipts", page, size, Map.of()))
                 .headers(headers -> bearer(headers, token))
                 .retrieve().body(new ParameterizedTypeReference<>() { });
     }
