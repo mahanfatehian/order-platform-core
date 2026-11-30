@@ -43,6 +43,16 @@ class OrderControllerContractTest {
                 .isEqualTo("hasAnyRole('WAREHOUSE', 'DELIVERY')");
     }
 
+    @Test
+    void fulfillmentReadIsGetOnlyAndDoesNotGrantPackOrShip() throws Exception {
+        Method read = OrderController.class.getMethod("getFulfillmentOrder", UUID.class, Authentication.class);
+
+        assertThat(read.getAnnotation(GetMapping.class).value()).containsExactly("/fulfillment/{id}");
+        assertThat(read.getAnnotation(PreAuthorize.class).value())
+                .isEqualTo("hasAnyRole('WAREHOUSE', 'DELIVERY')");
+        assertThat(read.getAnnotation(PostMapping.class)).isNull();
+    }
+
     private void assertCommand(Method method, String path, String authorization) {
         assertThat(method.getAnnotation(PostMapping.class).value()).containsExactly(path);
         assertThat(method.getAnnotation(PreAuthorize.class).value()).isEqualTo(authorization);

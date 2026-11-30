@@ -1,5 +1,6 @@
 package com.orderprocessing.walletservice.controller;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.orderprocessing.walletservice.model.LedgerEntry;
 import com.orderprocessing.walletservice.service.WalletLedger;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -31,12 +32,24 @@ public class CustomerWalletController {
         return ledger.entries(userId(jwt)).stream().map(EntryView::from).toList();
     }
 
+    @GetMapping("/holds")
+    public List<HoldView> holds(@AuthenticationPrincipal Jwt jwt) {
+        return ledger.openHoldsFor(userId(jwt)).stream().map(HoldView::from).toList();
+    }
+
     private UUID userId(Jwt jwt) {
         String claim = jwt == null ? null : jwt.getClaimAsString("userId");
         if (claim == null || claim.isBlank()) {
             throw new org.springframework.security.access.AccessDeniedException("The token has no wallet owner");
         }
         return UUID.fromString(claim);
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record HoldView(UUID id, long amount, String currency, UUID orderId, Instant createdAt) {
+        static HoldView from(WalletLedger.OpenHold hold) {
+            return new HoldView(hold.id(), hold.amount(), hold.currency(), hold.orderId(), hold.createdAt());
+        }
     }
 
     public record EntryView(UUID id, String type, long amount, String currency, String reason, String actorRole, Instant createdAt) {

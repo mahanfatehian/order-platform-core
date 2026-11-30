@@ -6,6 +6,7 @@ import com.orderprocessing.orderservice.dto.OrderStatusHistoryResponse;
 import com.orderprocessing.orderservice.dto.PageResponse;
 import com.orderprocessing.orderservice.dto.ShipOrderRequest;
 import com.orderprocessing.orderservice.model.Order;
+import com.orderprocessing.orderservice.dto.ReturnQueueRow;
 import com.orderprocessing.orderservice.dto.ReturnResponse;
 import com.orderprocessing.orderservice.service.OrderService;
 import com.orderprocessing.orderservice.service.ReturnService;
@@ -83,6 +84,12 @@ public class OrderController {
                 pageRequest(page, size, sort));
     }
 
+    @GetMapping("/fulfillment/{id}")
+    @PreAuthorize("hasAnyRole('WAREHOUSE', 'DELIVERY')")
+    public OrderResponse getFulfillmentOrder(@PathVariable UUID id, Authentication authentication) {
+        return orderService.getFulfillmentOrder(id, authorities(authentication));
+    }
+
     @GetMapping("/my-orders")
     public PageResponse<OrderResponse> getMyOrders(
             @AuthenticationPrincipal Jwt jwt,
@@ -144,6 +151,17 @@ public class OrderController {
                                       @RequestHeader(value = "X-Correlation-Id", required = false)
                                       String correlationId) {
         return orderService.deliverOrder(id, userId(jwt), correlationId(correlationId));
+    }
+
+    @GetMapping("/returns/requested")
+    @PreAuthorize("hasRole('WAREHOUSE')")
+    public List<ReturnQueueRow> requestedReturns() {
+        return returns.requested();
+    }
+
+    @GetMapping("/{id}/return")
+    public ReturnResponse ownedReturn(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return returns.owned(id, userId(jwt));
     }
 
     @PostMapping("/{id}/return")

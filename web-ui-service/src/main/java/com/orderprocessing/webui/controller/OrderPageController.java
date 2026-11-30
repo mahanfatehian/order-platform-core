@@ -6,6 +6,7 @@ import com.orderprocessing.webui.dto.PageResponse;
 import com.orderprocessing.webui.dto.PaginationLinks;
 import com.orderprocessing.webui.exception.BackendClientException;
 import com.orderprocessing.webui.shop.CustomerInvoice;
+import com.orderprocessing.webui.shop.CustomerReturn;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -76,7 +77,19 @@ public class OrderPageController {
     private void populateStatusModel(UUID id, Model model) {
         model.addAttribute("order", client.order(id));
         model.addAttribute("history", client.orderHistory(id));
+        model.addAttribute("returnStatus", recordedReturn(id));
         model.addAttribute("statusEndpoint", "/app/orders/" + id + "/status");
         model.addAttribute("cancelEndpoint", "/app/orders/" + id + "/cancel");
+    }
+
+    private CustomerReturn recordedReturn(UUID id) {
+        try {
+            return CustomerReturn.from(client.orderReturn(id));
+        } catch (BackendClientException exception) {
+            if (exception.getStatus().value() == 404) {
+                return null;
+            }
+            throw exception;
+        }
     }
 }

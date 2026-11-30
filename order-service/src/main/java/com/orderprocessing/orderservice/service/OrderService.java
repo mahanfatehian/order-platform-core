@@ -318,14 +318,7 @@ public class OrderService {
     public PageResponse<OrderResponse> getFulfillmentOrders(Order.Status status,
                                                              Set<String> actorRoles,
                                                              Pageable pageable) {
-        Set<Order.Status> allowedStatuses = new java.util.LinkedHashSet<>();
-        if (actorRoles.contains("ROLE_WAREHOUSE")) {
-            allowedStatuses.add(Order.Status.CONFIRMED);
-        }
-        if (actorRoles.contains("ROLE_DELIVERY")) {
-            allowedStatuses.add(Order.Status.PACKAGED);
-            allowedStatuses.add(Order.Status.SHIPPED);
-        }
+        Set<Order.Status> allowedStatuses = fulfillmentStatuses(actorRoles);
         if (allowedStatuses.isEmpty()) {
             throw new ForbiddenOperationException("A fulfillment role is required to view this queue");
         }
@@ -337,6 +330,31 @@ public class OrderService {
                 ? (root, query, cb) -> root.get("status").in(allowedStatuses)
                 : (root, query, cb) -> cb.equal(root.get("status"), status);
         return PageResponse.from(orderRepository.findAll(specification, pageable), this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getFulfillmentOrder(UUID id, Set<String> actorRoles) {
+        Set<Order.Status> allowedStatuses = fulfillmentStatuses(actorRoles);
+        if (allowedStatuses.isEmpty()) {
+            throw new ForbiddenOperationException("A fulfillment role is required to view this order");
+        }
+        Order order = findWithItems(id);
+        if (!allowedStatuses.contains(order.getStatus())) {
+            throw new ForbiddenOperationException("This order is not on your queue");
+        }
+        return toResponse(order);
+    }
+
+    private Set<Order.Status> fulfillmentStatuses(Set<String> actorRoles) {
+        Set<Order.Status> allowedStatuses = new java.util.LinkedHashSet<>();
+        if (actorRoles.contains("ROLE_WAREHOUSE")) {
+            allowedStatuses.add(Order.Status.CONFIRMED);
+        }
+        if (actorRoles.contains("ROLE_DELIVERY")) {
+            allowedStatuses.add(Order.Status.PACKAGED);
+            allowedStatuses.add(Order.Status.SHIPPED);
+        }
+        return allowedStatuses;
     }
 
     @Transactional(readOnly = true)

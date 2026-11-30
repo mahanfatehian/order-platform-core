@@ -175,6 +175,28 @@ public class WalletLedger {
     }
 
     @Transactional(readOnly = true)
+    public List<OpenHold> openHoldsFor(UUID userId) {
+        if (userId == null) {
+            return List.of();
+        }
+        return wallets.findByUserId(userId).map(this::openHoldsOf).orElse(List.of());
+    }
+
+    private List<OpenHold> openHoldsOf(Wallet wallet) {
+        String currency = wallet.getCurrency() == null || wallet.getCurrency().isBlank()
+                ? Wallet.CURRENCY : wallet.getCurrency();
+        List<Hold> rows = holds.findByWalletIdAndStatusOrderByCreatedAtDesc(wallet.getId(), HoldStatus.OPEN);
+        if (rows == null || rows.isEmpty()) {
+            return List.of();
+        }
+        return rows.stream()
+                .filter(row -> row != null && wallet.getId().equals(row.getWalletId()))
+                .filter(row -> row.getStatus() == HoldStatus.OPEN)
+                .map(row -> new OpenHold(row.getId(), row.getAmount(), currency, row.getOrderId(), row.getCreatedAt()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<Hold> openHolds(Instant createdBefore, int limit) {
         int bounded = Math.max(1, Math.min(limit, 100));
         return holds.findByStatusAndCreatedAtBeforeOrderByCreatedAtAsc(
@@ -281,5 +303,8 @@ public class WalletLedger {
     }
 
     public record Balance(UUID userId, String currency, long booked, long available, long openHolds) {
+    }
+
+    public record OpenHold(UUID id, long amount, String currency, UUID orderId, Instant createdAt) {
     }
 }

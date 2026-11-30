@@ -1,6 +1,7 @@
 package com.orderprocessing.orderservice.tax;
 
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,6 +16,13 @@ public class TaxRateController {
 
     public TaxRateController(TaxRateService taxRates) {
         this.taxRates = taxRates;
+    }
+
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public Map<String, Object> current() {
+        TaxTable table = taxRates.current();
+        return Map.of("country", TaxTable.COUNTRY, "rateBps", table.rateBps());
     }
 
     @PostMapping

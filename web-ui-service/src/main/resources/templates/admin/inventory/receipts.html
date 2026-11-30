@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Read-only</p>
+            <h1>Stock receipt journal</h1>
+            <p>Receipts are listed newest first. This journal does not receive stock and does not change reserved quantity.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/admin/inventory}">Back to inventory</a>
+    </header>
+
+    <section class="surface table-responsive">
+        <table class="table data-table">
+            <thead>
+            <tr><th>Product</th><th>Quantity</th><th>Reason</th><th>Created</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="receipt : ${receipts.content()}">
+                <td class="mono" th:text="${receipt.productId()}">product</td>
+                <td th:text="${receipt.quantity()}">0</td>
+                <td th:text="${receipt.reason()}">reason</td>
+                <td th:text="${receipt.createdAt()}">time</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="small muted mb-0" th:if="${receipts.content().isEmpty()}">No stock receipts have been recorded.</p>
+    </section>
+    <div class="mt-3" th:replace="~{fragments/pagination :: pagination(${receipts}, ${receiptPagination}, 'Receipt journal pages')}"></div>
+</section>
+</html>

@@ -196,6 +196,64 @@ class OrderServiceTest {
     }
 
     @Test
+    void aWarehouseReadReturnsTheSnapshotAndDoesNotPack() {
+        Order order = order(UUID.randomUUID(), Order.Status.CONFIRMED);
+        order.setShipRecipient("Ada Lovelace");
+        order.setShipLine1("12 Enghelab");
+        order.setShipCity("Tehran");
+        order.setShipRegion("Tehran");
+        order.setShipPostalCode("1136912345");
+        order.setShipPhone("02112345678");
+        order.setShipCountry("IR");
+        order.setItems(List.of(orderItem(order, UUID.randomUUID(), 2)));
+        when(orderRepository.findOrderWithItemsById(order.getId())).thenReturn(Optional.of(order));
+
+        OrderResponse response = service.getFulfillmentOrder(order.getId(), Set.of("ROLE_WAREHOUSE"));
+
+        assertThat(response.getShipRecipient()).isEqualTo("Ada Lovelace");
+        assertThat(response.getShipLine1()).isEqualTo("12 Enghelab");
+        assertThat(response.getShipCity()).isEqualTo("Tehran");
+        assertThat(response.getItems()).extracting(item -> item.getProductName()).containsExactly("Stored product");
+        assertThat(response.getItems()).extracting(item -> item.getQuantity()).containsExactly(2);
+        assertThat(order.getStatus()).isEqualTo(Order.Status.CONFIRMED);
+        verify(addressBookClient, never()).findOwned(any(), any());
+        verify(orderRepository, never()).save(any());
+        verify(outboxRepository, never()).save(any());
+    }
+
+    @Test
+    void aDeliveryReadReturnsTheStoredTrackingReferenceAndDoesNotShip() {
+        Order order = order(UUID.randomUUID(), Order.Status.SHIPPED);
+        order.setTrackingReference("TRACK-9");
+        order.setShipRecipient("Ada Lovelace");
+        order.setShipLine1("12 Enghelab");
+        order.setShipCity("Tehran");
+        order.setShipRegion("Tehran");
+        order.setShipPostalCode("1136912345");
+        order.setShipPhone("02112345678");
+        order.setShipCountry("IR");
+        when(orderRepository.findOrderWithItemsById(order.getId())).thenReturn(Optional.of(order));
+
+        OrderResponse response = service.getFulfillmentOrder(order.getId(), Set.of("ROLE_DELIVERY"));
+
+        assertThat(response.getTrackingReference()).isEqualTo("TRACK-9");
+        assertThat(response.getStatus()).isEqualTo("SHIPPED");
+        verify(orderRepository, never()).save(any());
+        verify(outboxRepository, never()).save(any());
+        verify(addressBookClient, never()).findOwned(any(), any());
+    }
+
+    @Test
+    void warehouseCannotReadAnOrderThatIsNotOnThePackingQueue() {
+        Order shipped = order(UUID.randomUUID(), Order.Status.SHIPPED);
+        when(orderRepository.findOrderWithItemsById(shipped.getId())).thenReturn(Optional.of(shipped));
+
+        assertThatThrownBy(() -> service.getFulfillmentOrder(shipped.getId(), Set.of("ROLE_WAREHOUSE")))
+                .isInstanceOf(ForbiddenOperationException.class);
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
     void repeatedCancellationOfAlreadyCancelledOrderDoesNotEmitAnotherEvent() {
         UUID owner = UUID.randomUUID();
         Order order = order(owner, Order.Status.CANCELLED);

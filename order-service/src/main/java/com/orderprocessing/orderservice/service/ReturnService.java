@@ -6,6 +6,7 @@ import com.orderprocessing.kafkacommon.KafkaEventRegistry;
 import com.orderprocessing.kafkacommon.config.KafkaTopicNames;
 import com.orderprocessing.kafkacommon.event.ReturnAcceptedEvent;
 import com.orderprocessing.orderservice.client.WalletLedgerClient;
+import com.orderprocessing.orderservice.dto.ReturnQueueRow;
 import com.orderprocessing.orderservice.dto.ReturnResponse;
 import com.orderprocessing.orderservice.exception.ForbiddenOperationException;
 import com.orderprocessing.orderservice.exception.ResourceNotFoundException;
@@ -18,10 +19,13 @@ import com.orderprocessing.orderservice.model.ReturnStatus;
 import com.orderprocessing.orderservice.repository.OrderRepository;
 import com.orderprocessing.orderservice.repository.OutboxEventRepository;
 import com.orderprocessing.orderservice.repository.OrderReturnRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -41,6 +45,40 @@ public class ReturnService {
         this.outbox = outbox;
         this.objectMapper = objectMapper;
         this.topics = topics;
+    }
+
+    static final int QUEUE_LIMIT = 50;
+
+    @Transactional(readOnly = true)
+    public List<ReturnQueueRow> requested() {
+        List<OrderReturn> rows = returns.findByStatusOrderByRequestedAtAsc(
+                ReturnStatus.REQUESTED, PageRequest.of(0, QUEUE_LIMIT));
+        if (rows == null || rows.isEmpty()) {
+            return List.of();
+        }
+        List<ReturnQueueRow> queue = new ArrayList<>();
+        for (OrderReturn row : rows) {
+            if (row == null || row.getStatus() != ReturnStatus.REQUESTED || row.getOrderId() == null) {
+                continue;
+            }
+            orders.findById(row.getOrderId())
+                    .filter(order -> order.getStatus() == Order.Status.DELIVERED)
+                    .ifPresent(order -> queue.add(new ReturnQueueRow(
+                            row.getId(), row.getOrderId(), row.getRequestedAt(), order.getStatus().name())));
+        }
+        return List.copyOf(queue);
+    }
+
+    @Transactional(readOnly = true)
+    public ReturnResponse owned(UUID orderId, UUID actorUserId) {
+        Order order = orders.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+        if (actorUserId == null || !order.getUserId().equals(actorUserId)) {
+            throw new ForbiddenOperationException("This order belongs to another user");
+        }
+        OrderReturn row = returns.findByOrderId(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("This order has no return"));
+        return ReturnResponse.from(row, order.getStatus());
     }
 
     @Transactional

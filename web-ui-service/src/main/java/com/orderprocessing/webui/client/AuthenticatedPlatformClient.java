@@ -59,6 +59,12 @@ public class AuthenticatedPlatformClient {
     public WalletBalanceView walletBalance(UUID userId) { return get(t -> client.walletBalance(t, userId)); }
     public WalletBalanceView myWalletBalance() { return get(client::myWalletBalance); }
     public List<WalletEntryView> myWalletEntries() { return get(client::myWalletEntries); }
+    public List<OpenHoldView> myOpenHolds() { return get(client::myOpenHolds); }
+    public TaxRateView taxRate() { return get(client::taxRate); }
+    public TaxRateView setTaxRate(int rateBps) { return mutate(t -> client.setTaxRate(t, rateBps)); }
+    public PageResponse<StockReceiptView> stockReceipts(int page, int size) {
+        return get(t -> client.stockReceipts(t, page, size));
+    }
     public UserView adminUser(UUID id) { return get(t -> client.adminUser(t, id)); }
     public UserView setUserStatus(UUID id, boolean enabled) { return mutate(t -> client.setUserStatus(t, id, enabled)); }
     public UserView setUserRoles(UUID id, Set<String> roles) { return mutate(t -> client.setUserRoles(t, id, roles)); }
@@ -84,9 +90,12 @@ public class AuthenticatedPlatformClient {
     public PageResponse<OrderView> fulfillmentOrders(int page, int size, String status) {
         return get(t -> client.fulfillmentOrders(t, page, size, status));
     }
+    public OrderView fulfillmentOrder(UUID id) { return get(t -> client.fulfillmentOrder(t, id)); }
     public void requestReturn(UUID id) { mutate(t -> { client.requestReturn(t, id); return null; }); }
     public void acceptReturn(UUID id) { mutate(t -> { client.acceptReturn(t, id); return null; }); }
     public void rejectReturn(UUID id) { mutate(t -> { client.rejectReturn(t, id); return null; }); }
+    public List<ReturnQueueView> requestedReturns() { return get(client::requestedReturns); }
+    public ReturnView orderReturn(UUID id) { return get(t -> client.orderReturn(t, id)); }
     public OrderView packOrder(UUID id) { return mutate(t -> client.packOrder(t, id)); }
     public OrderView shipOrder(UUID id, String trackingReference) {
         return mutate(t -> client.shipOrder(t, id, trackingReference));

@@ -1,8 +1,10 @@
 package com.orderprocessing.webui.controller;
 
 import com.orderprocessing.webui.client.AuthenticatedPlatformClient;
+import com.orderprocessing.webui.dto.OpenHoldView;
 import com.orderprocessing.webui.dto.WalletBalanceView;
 import com.orderprocessing.webui.dto.WalletEntryView;
+import com.orderprocessing.webui.money.WalletDesk;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,8 +25,10 @@ public class WalletPageController {
     public String ledger(Model model) {
         WalletBalanceView balance = client.myWalletBalance();
         List<WalletEntryView> entries = balance == null ? List.of() : client.myWalletEntries();
+        List<OpenHoldView> holds = balance == null ? List.of() : client.myOpenHolds();
         model.addAttribute("balance", balance);
         model.addAttribute("entries", entries);
+        model.addAttribute("desk", balance == null ? null : WalletDesk.of(balance, holds));
         return "wallet/index";
     }
 }

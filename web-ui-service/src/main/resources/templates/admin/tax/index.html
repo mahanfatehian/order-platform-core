@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">IR basis points</p>
+            <h1>Tax rate</h1>
+            <p>The current rate is an integer from 0 to 10000. One hundred basis points is one percent. Currency stays IRR, minor unit 1.</p>
+            <p>This page does not name a tax authority and does not change orders already placed.</p>
+        </div>
+    </header>
+
+    <section class="surface surface--padded">
+        <div class="metric-grid">
+            <article class="metric">
+                <span class="metric__label">Country</span>
+                <strong id="tax-country" class="metric__value" th:text="${country}">IR</strong>
+                <span class="metric__note">Only IR is stored</span>
+            </article>
+            <article class="metric">
+                <span class="metric__label">Current rate</span>
+                <strong id="tax-rate" class="metric__value" th:text="${rateBps}">0</strong>
+                <span class="metric__note">Integer basis points</span>
+            </article>
+        </div>
+        <form class="row g-3 mt-3" th:action="@{/admin/tax}" method="post">
+            <div class="col-md-4">
+                <label class="form-label" for="rate-bps">Rate in basis points</label>
+                <input id="rate-bps" class="form-control" type="number" name="rateBps" min="0" max="10000" required
+                       th:value="${rateBps}">
+            </div>
+            <div class="col-md-8 d-flex align-items-end">
+                <button class="btn btn-primary" type="submit">Save rate</button>
+            </div>
+        </form>
+        <p class="small muted mt-3 mb-0">A missing row is read as 0. Saving 1000 does not rewrite an order that already stored 0.</p>
+    </section>
+</section>
+</html>
