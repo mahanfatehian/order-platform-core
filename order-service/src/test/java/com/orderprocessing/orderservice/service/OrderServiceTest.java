@@ -245,6 +245,47 @@ class OrderServiceTest {
     }
 
     @Test
+    void aPackagedOrderCanBeReadForTheSlipAndIsNotPacked() {
+        Order order = order(UUID.randomUUID(), Order.Status.PACKAGED);
+        order.setShipRecipient("Ada Lovelace");
+        order.setShipLine1("12 Enghelab");
+        order.setItems(List.of(orderItem(order, UUID.randomUUID(), 1)));
+        when(orderRepository.findOrderWithItemsById(order.getId())).thenReturn(Optional.of(order));
+
+        OrderResponse response = service.getFulfillmentOrder(order.getId(), Set.of("ROLE_WAREHOUSE"));
+
+        assertThat(response.getStatus()).isEqualTo("PACKAGED");
+        assertThat(response.getShipRecipient()).isEqualTo("Ada Lovelace");
+        assertThat(order.getStatus()).isEqualTo(Order.Status.PACKAGED);
+        verify(orderRepository, never()).save(any());
+        verify(outboxRepository, never()).save(any());
+    }
+
+    @Test
+    void theWarehouseQueueStillAsksOnlyForConfirmed() {
+        assertThat(FulfillmentAccess.queue(Set.of("ROLE_WAREHOUSE")))
+                .containsExactly(Order.Status.CONFIRMED);
+        assertThatThrownBy(() -> service.getFulfillmentOrders(
+                Order.Status.PACKAGED, Set.of("ROLE_WAREHOUSE"),
+                org.springframework.data.domain.PageRequest.of(0, 20)))
+                .isInstanceOf(ForbiddenOperationException.class)
+                .hasMessageContaining("cannot view the PACKAGED");
+        verify(orderRepository, never()).findAll(any(org.springframework.data.jpa.domain.Specification.class),
+                any(org.springframework.data.domain.Pageable.class));
+    }
+
+    @Test
+    void deliverySlipRulesStayPackagedAndShipped() {
+        assertThat(FulfillmentAccess.slip(Set.of("ROLE_DELIVERY")))
+                .containsExactly(Order.Status.PACKAGED, Order.Status.SHIPPED);
+        assertThat(FulfillmentAccess.queue(Set.of("ROLE_DELIVERY")))
+                .containsExactly(Order.Status.PACKAGED, Order.Status.SHIPPED);
+        assertThat(FulfillmentAccess.slip(Set.of("ROLE_WAREHOUSE")))
+                .containsExactly(Order.Status.CONFIRMED, Order.Status.PACKAGED)
+                .doesNotContain(Order.Status.SHIPPED);
+    }
+
+    @Test
     void warehouseCannotReadAnOrderThatIsNotOnThePackingQueue() {
         Order shipped = order(UUID.randomUUID(), Order.Status.SHIPPED);
         when(orderRepository.findOrderWithItemsById(shipped.getId())).thenReturn(Optional.of(shipped));

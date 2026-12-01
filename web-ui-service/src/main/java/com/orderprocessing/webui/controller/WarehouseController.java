@@ -43,6 +43,11 @@ public class WarehouseController {
         return "admin/warehouse/index";
     }
 
+    @GetMapping("/reprint")
+    public String reprint(@RequestParam UUID id, Model model, RedirectAttributes redirect) {
+        return slip(id, model, redirect);
+    }
+
     @GetMapping("/orders/{id}/slip")
     public String slip(@PathVariable UUID id, Model model, RedirectAttributes redirect) {
         try {

@@ -319,7 +319,7 @@ public class OrderService {
     public PageResponse<OrderResponse> getFulfillmentOrders(Order.Status status,
                                                              Set<String> actorRoles,
                                                              Pageable pageable) {
-        Set<Order.Status> allowedStatuses = fulfillmentStatuses(actorRoles);
+        Set<Order.Status> allowedStatuses = FulfillmentAccess.queue(actorRoles);
         if (allowedStatuses.isEmpty()) {
             throw new ForbiddenOperationException("A fulfillment role is required to view this queue");
         }
@@ -335,7 +335,7 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderResponse getFulfillmentOrder(UUID id, Set<String> actorRoles) {
-        Set<Order.Status> allowedStatuses = fulfillmentStatuses(actorRoles);
+        Set<Order.Status> allowedStatuses = FulfillmentAccess.slip(actorRoles);
         if (allowedStatuses.isEmpty()) {
             throw new ForbiddenOperationException("A fulfillment role is required to view this order");
         }
@@ -344,18 +344,6 @@ public class OrderService {
             throw new ForbiddenOperationException("This order is not on your queue");
         }
         return toResponse(order);
-    }
-
-    private Set<Order.Status> fulfillmentStatuses(Set<String> actorRoles) {
-        Set<Order.Status> allowedStatuses = new java.util.LinkedHashSet<>();
-        if (actorRoles.contains("ROLE_WAREHOUSE")) {
-            allowedStatuses.add(Order.Status.CONFIRMED);
-        }
-        if (actorRoles.contains("ROLE_DELIVERY")) {
-            allowedStatuses.add(Order.Status.PACKAGED);
-            allowedStatuses.add(Order.Status.SHIPPED);
-        }
-        return allowedStatuses;
     }
 
     @Transactional(readOnly = true)
