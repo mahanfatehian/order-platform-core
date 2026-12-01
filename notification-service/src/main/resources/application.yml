@@ -46,6 +46,9 @@ services:
   user-service:
     internal-api-key: ${USER_SERVICE_INTERNAL_API_KEY}
 
+notification:
+  internal-api-key: ${NOTIFICATION_INTERNAL_API_KEY:}
+
 mail:
   retry-delay: ${MAIL_RETRY_DELAY:60000}
 

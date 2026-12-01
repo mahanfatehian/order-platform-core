@@ -32,7 +32,9 @@ public class PlatformClient {
     private final RestClient store;
     private final RestClient orders;
     private final RestClient wallets;
+    private final RestClient notifications;
     private final String storeInternalApiKey;
+    private final String notificationInternalApiKey;
     private final ObjectProvider<EurekaClient> eurekaClient;
     private final CartQuoteValidator cartQuoteValidator;
 
@@ -44,7 +46,11 @@ public class PlatformClient {
         this.orders = builder.clone().baseUrl(properties.getServices().getOrderUrl()).build();
         String walletUrl = properties.getServices().getWalletUrl();
         this.wallets = walletUrl == null || walletUrl.isBlank() ? null : builder.clone().baseUrl(walletUrl).build();
+        String notificationUrl = properties.getServices().getNotificationUrl();
+        this.notifications = notificationUrl == null || notificationUrl.isBlank()
+                ? null : builder.clone().baseUrl(notificationUrl).build();
         this.storeInternalApiKey = properties.getServices().getStoreInternalApiKey();
+        this.notificationInternalApiKey = properties.getServices().getNotificationInternalApiKey();
         this.eurekaClient = eurekaClient;
         this.cartQuoteValidator = cartQuoteValidator;
     }
@@ -465,6 +471,25 @@ public class PlatformClient {
         return body == null ? List.of() : List.copyOf(body);
     }
 
+    public PageResponse<MailSendView> mailSends(int page, int size) {
+        requireMailDesk();
+        PageResponse<MailSendView> body = notifications.get()
+                .uri(uri("/api/admin/mail-sends", page, size, Map.of()))
+                .headers(headers -> headers.set("X-Internal-Api-Key", notificationInternalApiKey))
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+        return body == null ? PageResponse.empty(page, size) : body;
+    }
+
+    public int retryFailedMail() {
+        requireMailDesk();
+        MailRetryView body = notifications.post().uri("/api/admin/mail-sends/retry")
+                .headers(headers -> headers.set("X-Internal-Api-Key", notificationInternalApiKey))
+                .retrieve()
+                .body(MailRetryView.class);
+        return body == null ? 0 : body.sent();
+    }
+
     public TaxRateView taxRate(String token) {
         TaxRateView body = orders.get().uri("/api/admin/tax-rates")
                 .headers(headers -> bearer(headers, token))
@@ -509,6 +534,12 @@ public class PlatformClient {
         body.put("name", form.getName()); body.put("sku", form.getSku()); body.put("description", form.getDescription());
         body.put("price", form.getPrice()); body.put("categoryId", form.getCategoryId()); body.put("active", form.isActive());
         return body;
+    }
+
+    private void requireMailDesk() {
+        if (notifications == null || notificationInternalApiKey == null || notificationInternalApiKey.isBlank()) {
+            throw new IllegalStateException("Mail desk is not configured");
+        }
     }
 
     private static void bearer(HttpHeaders headers, String token) { headers.setBearerAuth(token); }

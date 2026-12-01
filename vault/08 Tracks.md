@@ -29,6 +29,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 23 | [[Open holds]] | A customer sees only their open holds, labeled unavailable. The list does not spend them again. |
 | 24 | [[Delivery handoff sheet]] | Delivery can read the stored address and tracking reference. The sheet does not ship and adds no rate. |
 | 25 | [[Return queue]] | Warehouse sees requested returns oldest first. Reading the queue does not refund. The customer sees the recorded return. |
+| 26 | [[Mail desk]] | An administrator lists mail sends and retries failed ones. A failed send does not roll back the order or the wallet. A replayed event id stays one row. |
 
 ## Already written inside the money track
 
