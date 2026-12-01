@@ -1,10 +1,12 @@
 package com.orderprocessing.webui.controller;
 
 import com.orderprocessing.webui.client.AuthenticatedPlatformClient;
+import com.orderprocessing.webui.dto.TaxRateChangeView;
 import com.orderprocessing.webui.dto.TaxRateView;
 import com.orderprocessing.webui.exception.BackendClientException;
 import com.orderprocessing.webui.form.TaxRateForm;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -33,6 +35,8 @@ public class TaxDeskController {
         String country = rate == null || rate.country() == null || rate.country().isBlank() ? "IR" : rate.country();
         model.addAttribute("country", country);
         model.addAttribute("rateBps", rateBps);
+        List<TaxRateChangeView> history = client.taxRateHistory();
+        model.addAttribute("history", history == null ? List.of() : history);
         if (!model.containsAttribute("form")) {
             TaxRateForm form = new TaxRateForm();
             form.setRateBps(rateBps);

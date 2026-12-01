@@ -46,6 +46,8 @@ app:
     store-url: ${STORE_SERVICE_URL:http://store-service:8083}
     order-url: ${ORDER_SERVICE_URL:http://order-service:8084}
     wallet-url: ${WALLET_SERVICE_URL:http://wallet-service:8086}
+    notification-url: ${NOTIFICATION_SERVICE_URL:http://notification-service:8087}
+    notification-internal-api-key: ${NOTIFICATION_INTERNAL_API_KEY:}
     store-internal-api-key: ${STORE_SERVICE_INTERNAL_API_KEY}
     connect-timeout: 2s
     read-timeout: 5s

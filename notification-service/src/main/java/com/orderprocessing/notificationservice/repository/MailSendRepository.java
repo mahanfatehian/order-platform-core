@@ -12,4 +12,6 @@ public interface MailSendRepository extends JpaRepository<MailSend, UUID> {
     Optional<MailSend> findByEventId(UUID eventId);
 
     List<MailSend> findByStatus(MailStatus status);
+
+    long countByStatus(MailStatus status);
 }

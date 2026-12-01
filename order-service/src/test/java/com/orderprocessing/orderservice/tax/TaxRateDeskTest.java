@@ -22,6 +22,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class TaxRateDeskTest {
     @Mock TaxRateRepository rates;
+    @Mock TaxRateChangeRepository changes;
     @InjectMocks TaxRateService service;
 
     @Test
@@ -39,14 +40,15 @@ class TaxRateDeskTest {
     void aRateOfOneHundredAndOnePercentIsRejected() {
         TaxRateController controller = new TaxRateController(service);
 
-        assertThatThrownBy(() -> controller.setIran(new TaxRateController.SetTaxRateRequest(10_001)))
+        assertThatThrownBy(() -> controller.setIran(new TaxRateController.SetTaxRateRequest(10_001), null))
                 .isInstanceOf(IllegalArgumentException.class);
         verify(rates, never()).save(org.mockito.ArgumentMatchers.any());
     }
 
     @Test
     void aCustomerOrWarehouseRoleCannotSetTheRate() throws Exception {
-        Method set = TaxRateController.class.getMethod("setIran", TaxRateController.SetTaxRateRequest.class);
+        Method set = TaxRateController.class.getMethod("setIran", TaxRateController.SetTaxRateRequest.class,
+                org.springframework.security.oauth2.jwt.Jwt.class);
         Method read = TaxRateController.class.getMethod("current");
 
         PreAuthorize setRule = set.getAnnotation(PreAuthorize.class);

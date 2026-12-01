@@ -52,6 +52,19 @@
     </section>
 
     <div class="mt-3" th:replace="~{fragments/pagination :: pagination(${orders}, ${warehousePagination}, 'Warehouse queue pages')}"></div>
+    <section class="surface surface--padded mt-3">
+        <h2>Reprint a packing slip</h2>
+        <p class="small muted">A packaged order can be opened again by id. The queue stays confirmed orders only. Opening the slip does not pack and does not ship.</p>
+        <form class="row g-3" method="get" th:action="@{/admin/warehouse/reprint}">
+            <div class="col-md-6">
+                <label class="form-label" for="reprint-id">Order id</label>
+                <input id="reprint-id" class="form-control" name="id" required>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <button class="btn btn-outline-primary" type="submit">Open slip</button>
+            </div>
+        </form>
+    </section>
     <section class="surface surface--padded mt-3" id="requested-returns">
         <h2>Requested returns</h2>
         <p class="small muted">Oldest first. Opening this list does not refund. Accept puts the sold quantity back and refunds the capture once. Reject leaves both alone. The order stays delivered.</p>

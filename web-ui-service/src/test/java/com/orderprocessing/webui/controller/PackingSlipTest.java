@@ -49,10 +49,48 @@ class PackingSlipTest {
         assertThat(slip.shipTo().shipPhone()).isEqualTo("02112345678");
         assertThat(slip.shipTo().shipCountry()).isEqualTo("IR");
         verify(client, never()).packOrder(org.mockito.ArgumentMatchers.any());
+        verify(client, never()).shipOrder(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
         verify(client, never()).addresses();
         verify(client, never()).address(org.mockito.ArgumentMatchers.any());
         assertThat(WarehouseController.class.getAnnotation(PreAuthorize.class).value())
                 .isEqualTo("hasRole('WAREHOUSE')");
+    }
+
+    @Test
+    void aPackagedOrderCanBeReprintedAndDoesNotPack() {
+        UUID id = UUID.fromString("22222222-2222-2222-2222-222222222222");
+        when(client.fulfillmentOrder(id)).thenReturn(packaged(id));
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        assertThat(controller.reprint(id, model, new RedirectAttributesModelMap()))
+                .isEqualTo("admin/warehouse/slip");
+
+        PackingSlip slip = (PackingSlip) model.get("slip");
+        assertThat(slip.orderId()).isEqualTo(id);
+        verify(client).fulfillmentOrder(id);
+        verify(client, never()).packOrder(org.mockito.ArgumentMatchers.any());
+        verify(client, never()).shipOrder(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void theQueueStillAsksOnlyForConfirmed() {
+        when(client.fulfillmentOrders(0, 20, "CONFIRMED")).thenReturn(
+                new com.orderprocessing.webui.dto.PageResponse<>(List.of(), 0, 20, 0, 0, true, true));
+        when(client.requestedReturns()).thenReturn(List.of());
+
+        assertThat(controller.dashboard(0, new ExtendedModelMap())).isEqualTo("admin/warehouse/index");
+
+        verify(client).fulfillmentOrders(0, 20, "CONFIRMED");
+        verify(client, never()).fulfillmentOrders(0, 20, "PACKAGED");
+        verify(client, never()).packOrder(org.mockito.ArgumentMatchers.any());
+    }
+
+    private static OrderView packaged(UUID id) {
+        return new OrderView(id, UUID.randomUUID(), "PACKAGED", new BigDecimal("21.00"), null,
+                List.of(), Instant.parse("2026-11-01T10:00:00Z"), Instant.parse("2026-11-01T10:00:00Z"),
+                false, null, null, null, null,
+                "Ada Lovelace", "12 Enghelab", null, "Tehran", "Tehran", "1136912345", "02112345678", "IR",
+                0, 0L);
     }
 
     private static OrderView order(UUID id) {

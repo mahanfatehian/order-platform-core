@@ -34,7 +34,22 @@
                 <button class="btn btn-primary" type="submit">Save rate</button>
             </div>
         </form>
-        <p class="small muted mt-3 mb-0">A missing row is read as 0. Saving 1000 does not rewrite an order that already stored 0.</p>
+        <p class="small muted mt-3 mb-0">A missing row is read as 0. Saving 1000 does not rewrite an order that already stored 0. Saving the same rate writes no history row.</p>
+    </section>
+    <section class="surface table-responsive mt-3" id="tax-history">
+        <h2>Rate history</h2>
+        <p class="small muted">Newest first. A change is a new row. It does not edit the previous row and does not name a tax authority.</p>
+        <p th:if="${history.isEmpty()}" id="tax-history-empty">No rate change has been recorded.</p>
+        <table class="table data-table" th:if="${!history.isEmpty()}">
+            <thead><tr><th>When</th><th>From</th><th>To</th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${history}">
+                <td th:text="${row.changedAt()}">when</td>
+                <td th:text="${row.previousBps()}">0</td>
+                <td th:text="${row.nextBps()}">0</td>
+            </tr>
+            </tbody>
+        </table>
     </section>
 </section>
 </html>
