@@ -490,6 +490,15 @@ public class PlatformClient {
         return body == null ? 0 : body.sent();
     }
 
+    public MailCountsView mailCounts() {
+        requireMailDesk();
+        MailCountsView body = notifications.get().uri("/api/admin/mail-sends/counts")
+                .headers(headers -> headers.set("X-Internal-Api-Key", notificationInternalApiKey))
+                .retrieve()
+                .body(MailCountsView.class);
+        return body == null ? new MailCountsView(0, 0) : body;
+    }
+
     public ReconciliationReportView reconciliation(String token) {
         ReconciliationReportView body = orders.get().uri("/api/admin/reconciliation")
                 .headers(headers -> bearer(headers, token))
@@ -514,6 +523,14 @@ public class PlatformClient {
                 .headers(headers -> bearer(headers, token))
                 .retrieve().body(TaxRateView.class);
         return body == null ? new TaxRateView("IR", 0) : body;
+    }
+
+    public List<TaxRateChangeView> taxRateHistory(String token) {
+        List<TaxRateChangeView> body = orders.get().uri("/api/admin/tax-rates/history")
+                .headers(headers -> bearer(headers, token))
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+        return body == null ? List.of() : List.copyOf(body);
     }
 
     public TaxRateView setTaxRate(String token, int rateBps) {

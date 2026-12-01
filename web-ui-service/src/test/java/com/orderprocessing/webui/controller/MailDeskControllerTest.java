@@ -46,6 +46,7 @@ class MailDeskControllerTest {
 
         assertThat(model.get("configured")).isEqualTo(false);
         verify(client, never()).mailSends(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt());
+        verify(client, never()).mailCounts();
         verify(client, never()).retryFailedMail();
     }
 
@@ -77,6 +78,7 @@ class MailDeskControllerTest {
         MailSendView row = new MailSendView(UUID.randomUUID(), UUID.randomUUID(), "FAILED", "FAILED", 1,
                 Instant.parse("2026-11-01T10:00:00Z"), null, "Order failed");
         when(client.mailSends(0, 20)).thenReturn(new PageResponse<>(List.of(row), 0, 20, 1, 1, true, true));
+        when(client.mailCounts()).thenReturn(new com.orderprocessing.webui.dto.MailCountsView(3, 1));
         when(client.retryFailedMail()).thenReturn(2);
         ExtendedModelMap model = new ExtendedModelMap();
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
@@ -88,6 +90,7 @@ class MailDeskControllerTest {
         @SuppressWarnings("unchecked")
         PageResponse<MailSendView> sends = (PageResponse<MailSendView>) model.get("sends");
         assertThat(sends.content()).containsExactly(row);
+        assertThat(model.get("counts")).isEqualTo(new com.orderprocessing.webui.dto.MailCountsView(3, 1));
         assertThat(redirect.getFlashAttributes().get("success")).isEqualTo("Sent 2.");
         verify(client).retryFailedMail();
         assertThat(MailDeskController.class.getAnnotation(PreAuthorize.class).value()).isEqualTo("hasRole('ADMIN')");

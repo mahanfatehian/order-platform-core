@@ -32,6 +32,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 26 | [[Mail desk]] | An administrator lists mail sends and retries failed ones. A failed send does not roll back the order or the wallet. A replayed event id stays one row. |
 | 27 | [[Reconciliation desk]] | An administrator reads open holds. The read does not move money. The scheduled job is the mutator. A blocked capture stays held. |
 | 28 | [[Reprint packing slip]] | Warehouse can reprint a packaged order's slip. The queue stays confirmed. The slip does not pack or ship. |
+| 29 | [[Tax rate history]] | An administrator reads IR rate changes newest first. The same rate writes nothing. An order snapshot is not rewritten. |
 
 ## Already written inside the money track
 

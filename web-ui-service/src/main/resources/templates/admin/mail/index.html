@@ -23,6 +23,7 @@
                 <button class="btn btn-primary" type="submit">Retry failed sends</button>
             </form>
             <p class="small muted mt-3 mb-0">The count flashed after retry is how many failed rows were sent. It is not a payment and not a tax filing.</p>
+            <p id="mail-failed-count">Failed sends: <span th:text="${counts.failed()}">0</span>. Sent: <span th:text="${counts.sent()}">0</span>. The count is not a message body.</p>
         </section>
 
         <section class="surface table-responsive mt-3">

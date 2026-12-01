@@ -2,6 +2,7 @@ package com.orderprocessing.webui.controller;
 
 import com.orderprocessing.webui.client.PlatformClient;
 import com.orderprocessing.webui.config.WebUiProperties;
+import com.orderprocessing.webui.dto.MailCountsView;
 import com.orderprocessing.webui.dto.MailSendView;
 import com.orderprocessing.webui.dto.PageResponse;
 import com.orderprocessing.webui.dto.PaginationLinks;
@@ -40,11 +41,17 @@ public class MailDeskController {
         int safePage = Math.max(page, 0);
         PageResponse<MailSendView> sends = client.mailSends(safePage, PAGE_SIZE);
         model.addAttribute("configured", true);
+        model.addAttribute("counts", counts());
         model.addAttribute("sends", sends == null ? PageResponse.empty(safePage, PAGE_SIZE) : sends);
         model.addAttribute("mailPagination",
                 PaginationLinks.forPage(sends == null ? PageResponse.empty(safePage, PAGE_SIZE) : sends,
                         "/admin/mail", "page", Map.of()));
         return "admin/mail/index";
+    }
+
+    private MailCountsView counts() {
+        MailCountsView counts = client.mailCounts();
+        return counts == null ? new MailCountsView(0, 0) : counts;
     }
 
     @PostMapping("/retry")

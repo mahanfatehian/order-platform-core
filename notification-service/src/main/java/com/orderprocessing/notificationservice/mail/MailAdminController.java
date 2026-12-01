@@ -38,6 +38,12 @@ public class MailAdminController {
                 found.getTotalPages(), found.isFirst(), found.isLast());
     }
 
+    @GetMapping("/counts")
+    public MailCounts counts() {
+        return new MailCounts(sends.countByStatus(com.orderprocessing.notificationservice.model.MailStatus.SENT),
+                sends.countByStatus(com.orderprocessing.notificationservice.model.MailStatus.FAILED));
+    }
+
     @PostMapping("/retry")
     public MailRetryResponse retry() {
         return new MailRetryResponse(mailService.retryFailed());

@@ -50,6 +50,7 @@ class TaxSnapshotBoundaryTest {
     @Mock TransactionOperations orderTransactions;
     @Mock TaxRateService checkoutRates;
     @Mock TaxRateRepository rateRows;
+    @Mock TaxRateChangeRepository changeRows;
 
     OrderService orders;
     TaxRateService desk;
@@ -59,7 +60,7 @@ class TaxSnapshotBoundaryTest {
         orders = new OrderService(orderRepository, outboxRepository, processedRepository, historyRepository,
                 storeClient, walletClient, addressBookClient, new ObjectMapper().findAndRegisterModules(),
                 orderTransactions, new KafkaTopicNames("orders.v2", "stores.v2"), checkoutRates);
-        desk = new TaxRateService(rateRows);
+        desk = new TaxRateService(rateRows, changeRows);
         when(checkoutRates.current()).thenReturn(TaxTable.none());
         when(walletClient.placeHold(any(), any(), anyLong(), any(), any()))
                 .thenReturn(new WalletLedgerClient.HoldPlaced(UUID.randomUUID(), 1000));
