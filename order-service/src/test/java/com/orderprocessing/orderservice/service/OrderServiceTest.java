@@ -13,6 +13,7 @@ import com.orderprocessing.orderservice.client.AddressBookClient;
 import com.orderprocessing.orderservice.client.StoreServiceClient;
 import com.orderprocessing.orderservice.client.WalletLedgerClient;
 import com.orderprocessing.orderservice.dto.CreateOrderRequest;
+import com.orderprocessing.orderservice.dto.ReconciliationRow;
 import com.orderprocessing.orderservice.dto.OrderItemRequest;
 import com.orderprocessing.orderservice.dto.OrderResponse;
 import com.orderprocessing.orderservice.dto.StoreQuoteItemResponse;
@@ -861,6 +862,95 @@ class OrderServiceTest {
         assertThat(service.reconcileOpenWalletHolds(Instant.now(), 50)).isZero();
         assertThat(order.getStatus()).isEqualTo(Order.Status.CONFIRMED);
         assertThat(order.getWalletCaptureEntryId()).isNull();
+    }
+
+    @Test
+    void inspectOfAMissingOrderIsReleaseAndDoesNotReleaseTheHold() {
+        UUID holdId = UUID.randomUUID();
+        UUID orderId = UUID.randomUUID();
+        WalletLedgerClient.OpenHold hold = new WalletLedgerClient.OpenHold(holdId, orderId, 2500, Instant.now());
+        when(walletClient.listOpenHolds(any(), anyInt())).thenReturn(List.of(hold));
+        when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
+
+        List<ReconciliationRow> rows = service.inspectOpenWalletHolds(Instant.now(), 50);
+
+        assertThat(rows).containsExactly(new ReconciliationRow(holdId, orderId, "NONE", "RELEASE"));
+        verify(walletClient, never()).releaseHold(any(), any(), any());
+        verify(walletClient, never()).captureHold(any(), any(), any());
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void inspectOfPendingIsSkipPending() {
+        Order order = pendingWithHold();
+        WalletLedgerClient.OpenHold hold = openHold(order);
+        when(walletClient.listOpenHolds(any(), anyInt())).thenReturn(List.of(hold));
+        when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
+
+        List<ReconciliationRow> rows = service.inspectOpenWalletHolds(Instant.now(), 50);
+
+        assertThat(rows).extracting(ReconciliationRow::label).containsExactly("SKIP_PENDING");
+        assertThat(rows).extracting(ReconciliationRow::orderStatus).containsExactly("PENDING");
+        assertThat(order.getStatus()).isEqualTo(Order.Status.PENDING);
+        verify(walletClient, never()).releaseHold(any(), any(), any());
+        verify(walletClient, never()).captureHold(any(), any(), any());
+    }
+
+    @Test
+    void inspectOfConfirmedIsCaptureOwedAndDoesNotCapture() {
+        Order order = pendingWithHold();
+        order.setStatus(Order.Status.CONFIRMED);
+        WalletLedgerClient.OpenHold hold = openHold(order);
+        when(walletClient.listOpenHolds(any(), anyInt())).thenReturn(List.of(hold));
+        when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
+
+        List<ReconciliationRow> first = service.inspectOpenWalletHolds(Instant.now(), 50);
+        List<ReconciliationRow> second = service.inspectOpenWalletHolds(Instant.now(), 50);
+
+        assertThat(first).extracting(ReconciliationRow::label).containsExactly("CAPTURE_OWED");
+        assertThat(first).extracting(ReconciliationRow::orderStatus).containsExactly("CONFIRMED");
+        assertThat(second).isEqualTo(first);
+        assertThat(order.getStatus()).isEqualTo(Order.Status.CONFIRMED);
+        assertThat(order.getWalletCaptureEntryId()).isNull();
+        assertThat(order.getWalletHoldId()).isEqualTo(hold.holdId());
+        verify(walletClient, never()).captureHold(any(), any(), any());
+        verify(walletClient, never()).releaseHold(any(), any(), any());
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void inspectOfAFailedOrCancelledOrderIsReleaseAndDoesNotRelease() {
+        Order failed = pendingWithHold();
+        failed.setStatus(Order.Status.FAILED);
+        Order cancelled = pendingWithHold();
+        cancelled.setStatus(Order.Status.CANCELLED);
+        when(walletClient.listOpenHolds(any(), anyInt())).thenReturn(List.of(openHold(failed), openHold(cancelled)));
+        when(orderRepository.findById(failed.getId())).thenReturn(Optional.of(failed));
+        when(orderRepository.findById(cancelled.getId())).thenReturn(Optional.of(cancelled));
+
+        List<ReconciliationRow> rows = service.inspectOpenWalletHolds(Instant.now(), 50);
+
+        assertThat(rows).extracting(ReconciliationRow::label).containsExactly("RELEASE", "RELEASE");
+        assertThat(rows).extracting(ReconciliationRow::orderStatus).containsExactly("FAILED", "CANCELLED");
+        verify(walletClient, never()).releaseHold(any(), any(), any());
+        verify(walletClient, never()).captureHold(any(), any(), any());
+    }
+
+    @Test
+    void inspectOfALaterStatusIsCaptureOwed() {
+        Order packaged = pendingWithHold();
+        packaged.setStatus(Order.Status.PACKAGED);
+        when(walletClient.listOpenHolds(any(), anyInt())).thenReturn(List.of(openHold(packaged)));
+        when(orderRepository.findById(packaged.getId())).thenReturn(Optional.of(packaged));
+
+        assertThat(service.inspectOpenWalletHolds(Instant.now(), 50))
+                .extracting(ReconciliationRow::label)
+                .containsExactly("CAPTURE_OWED");
+        verify(walletClient, never()).captureHold(any(), any(), any());
+    }
+
+    private WalletLedgerClient.OpenHold openHold(Order order) {
+        return new WalletLedgerClient.OpenHold(order.getWalletHoldId(), order.getId(), 2500, Instant.now());
     }
 
     @Test

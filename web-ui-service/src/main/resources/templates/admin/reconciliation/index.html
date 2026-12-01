@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Read only until you run it</p>
+            <h1>Reconciliation</h1>
+            <p>The scheduled job is what moves money. Opening this page does not release a hold and does not capture a hold.</p>
+            <p>A blocked capture stays held. This page does not invent a payment.</p>
+        </div>
+    </header>
+
+    <section class="surface surface--padded">
+        <form th:action="@{/admin/reconciliation/run}" method="post">
+            <button class="btn btn-primary" type="submit">Run reconciliation once</button>
+        </form>
+        <p class="small muted mt-3 mb-0">The run calls the existing reconciliation once. It does not add a second capture key. A capture that cannot complete stays held.</p>
+    </section>
+
+    <section class="surface table-responsive mt-3">
+        <table class="table data-table">
+            <thead>
+            <tr><th>Hold</th><th>Order</th><th>Order status</th><th>Label</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${rows}">
+                <td class="mono" th:text="${row.holdId()}">hold</td>
+                <td class="mono" th:text="${row.orderId()}">order</td>
+                <td th:text="${row.orderStatus()}">NONE</td>
+                <td th:text="${row.label()}">RELEASE</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="small muted mb-0" th:if="${rows.isEmpty()}">No open hold is in this batch.</p>
+    </section>
+</section>
+</html>

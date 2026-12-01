@@ -25,6 +25,7 @@ import com.orderprocessing.orderservice.dto.OrderItemResponse;
 import com.orderprocessing.orderservice.dto.OrderResponse;
 import com.orderprocessing.orderservice.dto.OrderStatusHistoryResponse;
 import com.orderprocessing.orderservice.dto.PageResponse;
+import com.orderprocessing.orderservice.dto.ReconciliationRow;
 import com.orderprocessing.orderservice.dto.StoreQuoteItemRequest;
 import com.orderprocessing.orderservice.dto.StoreQuoteItemResponse;
 import com.orderprocessing.orderservice.dto.StoreQuoteRequest;
@@ -925,6 +926,28 @@ public class OrderService {
         order.setShipCountry(shipTo.country());
     }
 
+    @Transactional(readOnly = true)
+    public List<ReconciliationRow> inspectOpenWalletHolds(Instant cutoff, int batchSize) {
+        List<WalletLedgerClient.OpenHold> holds = walletLedgerClient.listOpenHolds(cutoff, batchSize);
+        if (holds == null || holds.isEmpty()) {
+            return List.of();
+        }
+        List<ReconciliationRow> rows = new ArrayList<>();
+        for (WalletLedgerClient.OpenHold hold : holds) {
+            if (hold == null || hold.holdId() == null || hold.orderId() == null) {
+                continue;
+            }
+            Optional<Order> found = orderRepository.findById(hold.orderId());
+            HoldDisposition disposition = HoldDisposition.of(found.orElse(null));
+            rows.add(new ReconciliationRow(
+                    hold.holdId(),
+                    hold.orderId(),
+                    found.map(order -> order.getStatus().name()).orElse("NONE"),
+                    disposition.inspectLabel()));
+        }
+        return List.copyOf(rows);
+    }
+
     public int reconcileOpenWalletHolds(Instant cutoff, int batchSize) {
         List<WalletLedgerClient.OpenHold> holds = walletLedgerClient.listOpenHolds(cutoff, batchSize);
         if (holds == null || holds.isEmpty()) {
@@ -936,30 +959,28 @@ public class OrderService {
                 continue;
             }
             Optional<Order> found = orderRepository.findById(hold.orderId());
-            if (found.isEmpty()) {
-                walletLedgerClient.releaseHold(hold.holdId(), reconcileReleaseKey(hold.holdId()), "wallet-reconcile");
-                acted++;
-                continue;
-            }
-            Order order = found.get();
-            if (order.getStatus() == Order.Status.PENDING) {
-                continue;
-            }
-            if (order.getStatus() == Order.Status.FAILED || order.getStatus() == Order.Status.CANCELLED) {
-                walletLedgerClient.releaseHold(hold.holdId(), reconcileReleaseKey(hold.holdId()), "wallet-reconcile");
-                acted++;
-                continue;
-            }
-            try {
-                UUID captureId = walletLedgerClient.captureHold(hold.holdId(), order.getId() + ":capture", "wallet-reconcile");
-                if (order.getWalletCaptureEntryId() == null) {
-                    order.setWalletCaptureEntryId(captureId);
-                    orderRepository.save(order);
+            switch (HoldDisposition.of(found.orElse(null))) {
+                case SKIP_PENDING -> {
                 }
-                acted++;
-            } catch (RuntimeException exception) {
-                log.error("Open hold {} on order {} status {} could not be captured. The order stays unpaid until capture succeeds.",
-                        hold.holdId(), order.getId(), order.getStatus(), exception);
+                case RELEASE -> {
+                    walletLedgerClient.releaseHold(hold.holdId(), reconcileReleaseKey(hold.holdId()), "wallet-reconcile");
+                    acted++;
+                }
+                case CAPTURE -> {
+                    Order order = found.orElseThrow();
+                    try {
+                        UUID captureId = walletLedgerClient.captureHold(
+                                hold.holdId(), order.getId() + ":capture", "wallet-reconcile");
+                        if (order.getWalletCaptureEntryId() == null) {
+                            order.setWalletCaptureEntryId(captureId);
+                            orderRepository.save(order);
+                        }
+                        acted++;
+                    } catch (RuntimeException exception) {
+                        log.error("Open hold {} on order {} status {} could not be captured. The order stays unpaid until capture succeeds.",
+                                hold.holdId(), order.getId(), order.getStatus(), exception);
+                    }
+                }
             }
         }
         return acted;

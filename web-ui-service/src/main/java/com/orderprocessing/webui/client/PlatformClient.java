@@ -490,6 +490,25 @@ public class PlatformClient {
         return body == null ? 0 : body.sent();
     }
 
+    public ReconciliationReportView reconciliation(String token) {
+        ReconciliationReportView body = orders.get().uri("/api/admin/reconciliation")
+                .headers(headers -> bearer(headers, token))
+                .retrieve()
+                .body(ReconciliationReportView.class);
+        return body == null ? new ReconciliationReportView(List.of()) : body;
+    }
+
+    public int runReconciliation(String token) {
+        java.util.Map<String, Integer> body = orders.post().uri("/api/admin/reconciliation/run")
+                .headers(headers -> bearer(headers, token))
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+        if (body == null || body.get("acted") == null) {
+            return 0;
+        }
+        return body.get("acted");
+    }
+
     public TaxRateView taxRate(String token) {
         TaxRateView body = orders.get().uri("/api/admin/tax-rates")
                 .headers(headers -> bearer(headers, token))
