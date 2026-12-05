@@ -1,6 +1,7 @@
 package com.orderprocessing.notificationservice.repository;
 
 import com.orderprocessing.notificationservice.model.MailSend;
+import com.orderprocessing.notificationservice.model.MailKind;
 import com.orderprocessing.notificationservice.model.MailStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -14,4 +15,6 @@ public interface MailSendRepository extends JpaRepository<MailSend, UUID> {
     List<MailSend> findByStatus(MailStatus status);
 
     long countByStatus(MailStatus status);
+
+    long countByKindAndStatus(MailKind kind, MailStatus status);
 }
