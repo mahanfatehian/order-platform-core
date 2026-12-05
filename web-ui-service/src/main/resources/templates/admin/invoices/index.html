@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Copy, not a filing</p>
+            <h1>Invoice copies</h1>
+            <p>A copy repeats the goods, tax, and charged rials already stored on the invoice. It does not multiply by 100 and it does not name a tax authority.</p>
+            <p>Opening this page does not issue an invoice and does not move money.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="invoice-copies">
+        <p th:if="${desk.empty()}" id="invoice-copies-empty">No invoice copy has been stored.</p>
+        <p class="small muted" th:if="${desk.truncated()}">The list stopped at fifty rows. Older copies stay stored.</p>
+        <table class="table data-table" th:if="${!desk.empty()}">
+            <thead><tr><th>Order</th><th>Goods</th><th>Rate</th><th>Tax</th><th>Charged</th></tr></thead>
+            <tbody>
+            <tr th:each="line : ${desk.lines()}">
+                <td class="mono" th:text="${line.orderId()}">order</td>
+                <td th:text="${line.goodsMinor()}">0</td>
+                <td th:text="${line.rateBps()}">0</td>
+                <td th:text="${line.taxMinor()}">0</td>
+                <td th:text="${line.chargedMinor()}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

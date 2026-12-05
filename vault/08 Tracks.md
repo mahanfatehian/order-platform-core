@@ -33,6 +33,9 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 27 | [[Reconciliation desk]] | An administrator reads open holds. The read does not move money. The scheduled job is the mutator. A blocked capture stays held. |
 | 28 | [[Reprint packing slip]] | Warehouse can reprint a packaged order's slip. The queue stays confirmed. The slip does not pack or ship. |
 | 29 | [[Tax rate history]] | An administrator reads IR rate changes newest first. The same rate writes nothing. An order snapshot is not rewritten. |
+| 30 | [[Invoice copies]] | An administrator reads invoice copies. A copy repeats stored rials. It does not issue and does not name a tax authority. |
+| 31 | [[Carrier rejections]] | An administrator reads carrier rejections. A rejection has a reference and a reason. It has no rate and no price. |
+| 32 | [[Mail kinds]] | An administrator reads sent and failed counts for each fact kind. The page has no body. Reading does not retry. |
 
 ## Already written inside the money track
 
