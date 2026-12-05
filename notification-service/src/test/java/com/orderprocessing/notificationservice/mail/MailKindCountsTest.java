@@ -21,15 +21,17 @@ class MailKindCountsTest {
     void everyKindIsCountedAndAMissingKindIsZero() {
         when(sends.countByKindAndStatus(MailKind.CONFIRMED, MailStatus.SENT)).thenReturn(2L);
         when(sends.countByKindAndStatus(MailKind.CONFIRMED, MailStatus.FAILED)).thenReturn(1L);
-        when(sends.countByKindAndStatus(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
-                .thenReturn(0L);
-        when(sends.countByKindAndStatus(MailKind.CONFIRMED, MailStatus.SENT)).thenReturn(2L);
-        when(sends.countByKindAndStatus(MailKind.CONFIRMED, MailStatus.FAILED)).thenReturn(1L);
 
         List<MailKindCount> counts = new MailKindCounts(sends).all();
 
-        assertThat(counts).hasSize(MailKind.values().length);
-        assertThat(counts).anyMatch(count -> count.kind() == MailKind.CONFIRMED && count.sent() == 2 && count.failed() == 1);
-        assertThat(counts).anyMatch(count -> count.kind() == MailKind.REFUND && count.total() == 0);
+        assertThat(counts).extracting(MailKindCount::kind).containsExactly(MailKind.values());
+        MailKindCount confirmed = counts.stream()
+                .filter(count -> count.kind() == MailKind.CONFIRMED)
+                .findFirst()
+                .orElseThrow();
+        assertThat(confirmed.sent()).isEqualTo(2);
+        assertThat(confirmed.failed()).isEqualTo(1);
+        assertThat(counts).filteredOn(count -> count.kind() != MailKind.CONFIRMED)
+                .allMatch(count -> count.total() == 0);
     }
 }
