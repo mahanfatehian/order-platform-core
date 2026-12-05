@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">No rate and no price</p>
+            <h1>Carrier rejections</h1>
+            <p>A rejection keeps the tracking reference and the reason. It does not set an order status and it does not write the wallet.</p>
+            <p>Opening this page does not ask a carrier and does not ship.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="carrier-rejections">
+        <p th:if="${desk.empty()}" id="carrier-rejections-empty">No carrier rejection has been stored.</p>
+        <table class="table data-table" th:if="${!desk.empty()}">
+            <thead><tr><th>Order</th><th>Reference</th><th>Reason</th><th>When</th></tr></thead>
+            <tbody>
+            <tr th:each="line : ${desk.lines()}">
+                <td class="mono" th:text="${line.orderId()}">order</td>
+                <td th:text="${line.trackingReference()}">reference</td>
+                <td th:text="${line.reason()}">reason</td>
+                <td th:text="${line.rejectedAt()}">when</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
