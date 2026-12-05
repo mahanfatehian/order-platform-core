@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Counts only</p>
+            <h1>Mail kinds</h1>
+            <p>Each fact kind has a sent count and a failed count. This page has no body and no recipient.</p>
+            <p>A failed send does not roll back the order or the wallet. Opening this page does not retry.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="mail-kinds">
+        <p id="mail-kind-failed">Failed across kinds: <span th:text="${desk.failed()}">0</span>.</p>
+        <table class="table data-table">
+            <thead><tr><th>Kind</th><th>Sent</th><th>Failed</th></tr></thead>
+            <tbody>
+            <tr th:each="line : ${desk.lines()}">
+                <td th:text="${line.kind()}">kind</td>
+                <td th:text="${line.sent()}">0</td>
+                <td th:text="${line.failed()}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
