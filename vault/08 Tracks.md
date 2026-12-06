@@ -40,6 +40,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 34 | [[Missing pictures]] | An administrator reads active products with no picture. The read does not upload one. |
 | 35 | [[Status history desk]] | An administrator reads status changes newest first. The read does not change an order. |
 | 36 | [[Fulfillment gaps]] | An administrator reads open orders missing a street or a city. The read does not ship. |
+| 37 | [[Operator readiness]] | An administrator reads the gap counts together. The page does not move money and does not claim a launch. |
 
 ## Already written inside the money track
 
