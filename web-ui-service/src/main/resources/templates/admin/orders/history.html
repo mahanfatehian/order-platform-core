@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Append only</p>
+            <h1>Status history</h1>
+            <p>Newest first. Reading this page does not pack, ship, deliver, or change an order status.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="status-history">
+        <p th:if="${page.rows().isEmpty()}" id="status-history-empty">No status change has been recorded.</p>
+        <table class="table data-table" th:if="${!page.rows().isEmpty()}">
+            <thead><tr><th>Order</th><th>From</th><th>To</th><th>Role</th><th>When</th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${page.rows()}">
+                <td class="mono" th:text="${row.orderId()}">order</td>
+                <td th:text="${row.fromStatus()}">from</td>
+                <td th:text="${row.toStatus()}">to</td>
+                <td th:text="${row.actorRole()}">role</td>
+                <td th:text="${row.recordedAt()}">when</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
