@@ -1,7 +1,8 @@
 package com.orderprocessing.webui.controller;
 
-import com.orderprocessing.webui.shop.MailKindDesk;
-import com.orderprocessing.webui.shop.MailKindLine;
+import com.orderprocessing.webui.client.PlatformClient;
+import com.orderprocessing.webui.config.WebUiProperties;
+import com.orderprocessing.webui.shop.MailKindMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,14 +15,25 @@ import java.util.List;
 @RequestMapping("/admin/mail/kinds")
 @PreAuthorize("hasRole('ADMIN')")
 public class MailKindPageController {
+    private final PlatformClient client;
+    private final WebUiProperties properties;
+
+    public MailKindPageController(PlatformClient client, WebUiProperties properties) {
+        this.client = client;
+        this.properties = properties;
+    }
+
     @GetMapping
     public String desk(Model model) {
-        model.addAttribute("desk", new MailKindDesk(List.of(
-                new MailKindLine("CONFIRMED", 0, 0),
-                new MailKindLine("SHIPPED", 0, 0),
-                new MailKindLine("DELIVERED", 0, 0),
-                new MailKindLine("FAILED", 0, 0),
-                new MailKindLine("REFUND", 0, 0))));
+        boolean configured = configured();
+        model.addAttribute("configured", configured);
+        model.addAttribute("desk", configured ? MailKindMapper.toDesk(client.mailKinds()) : MailKindMapper.toDesk(List.of()));
         return "admin/mail/kinds";
+    }
+
+    private boolean configured() {
+        String url = properties.getServices().getNotificationUrl();
+        String key = properties.getServices().getNotificationInternalApiKey();
+        return url != null && !url.isBlank() && key != null && !key.isBlank();
     }
 }
