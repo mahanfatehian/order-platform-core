@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Not a launch</p>
+            <h1>Operator readiness</h1>
+            <p th:text="${notice}">This page does not move money.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded" id="operator-readiness">
+        <p>Low stock: <span th:text="${readiness.lowStock()}">0</span>.</p>
+        <p>Missing pictures: <span th:text="${readiness.missingPictures()}">0</span>.</p>
+        <p>Address gaps: <span th:text="${readiness.addressGaps()}">0</span>.</p>
+        <p>Confirmed orders: <span th:text="${readiness.confirmed()}">0</span>.</p>
+        <p>Failed orders: <span th:text="${readiness.failed()}">0</span>.</p>
+        <p id="readiness-clear" th:if="${readiness.clear()}">No listed gap is open. This is not a launch.</p>
+    </section>
+</section>
+</html>
