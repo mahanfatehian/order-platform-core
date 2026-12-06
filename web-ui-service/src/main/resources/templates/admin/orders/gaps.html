@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Read only</p>
+            <h1>Fulfillment gaps</h1>
+            <p>A confirmed, packed, or shipped order is listed when the street or the city is missing. Opening this page does not ship and does not write an address.</p>
+            <p id="status-tally">Confirmed: <span th:text="${tally.count(T(com.orderprocessing.webui.shop.StatusTally.Kind).CONFIRMED)}">0</span>. Failed: <span th:text="${tally.count(T(com.orderprocessing.webui.shop.StatusTally.Kind).FAILED)}">0</span>. The count does not change a status.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="ship-address-gaps">
+        <p th:if="${gaps.empty()}" id="ship-address-gaps-empty">No open order is missing a street and a city.</p>
+        <table class="table data-table" th:if="${!gaps.empty()}">
+            <thead><tr><th>Order</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr th:each="line : ${gaps.lines()}">
+                <td class="mono" th:text="${line.orderId()}">order</td>
+                <td th:text="${line.status()}">status</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
