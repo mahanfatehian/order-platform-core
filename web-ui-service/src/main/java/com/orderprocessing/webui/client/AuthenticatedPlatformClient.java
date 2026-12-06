@@ -62,6 +62,10 @@ public class AuthenticatedPlatformClient {
     public List<OpenHoldView> myOpenHolds() { return get(client::myOpenHolds); }
     public TaxRateView taxRate() { return get(client::taxRate); }
     public List<TaxRateChangeView> taxRateHistory() { return get(client::taxRateHistory); }
+    public InvoiceCopyPageView invoiceCopies() { return get(client::invoiceCopies); }
+    public InvoiceCopyPageView myInvoiceCopies() { return get(client::myInvoiceCopies); }
+    public CarrierRejectionPageView carrierRejections() { return get(client::carrierRejections); }
+    public StatusHistoryPageView statusHistory() { return get(client::statusHistory); }
     public ReconciliationReportView reconciliation() { return get(client::reconciliation); }
     public int runReconciliation() { return mutate(client::runReconciliation); }
     public TaxRateView setTaxRate(int rateBps) { return mutate(t -> client.setTaxRate(t, rateBps)); }

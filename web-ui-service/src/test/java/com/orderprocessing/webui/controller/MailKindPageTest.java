@@ -1,21 +1,28 @@
 package com.orderprocessing.webui.controller;
 
+import com.orderprocessing.webui.client.PlatformClient;
+import com.orderprocessing.webui.config.WebUiProperties;
 import com.orderprocessing.webui.shop.MailKindDesk;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class MailKindPageTest {
     @Test
-    void thePageShowsFiveZeroCountsAndDoesNotRetry() {
+    void anUnconfiguredDeskShowsZerosAndDoesNotCallTheMailService() {
+        PlatformClient client = mock(PlatformClient.class);
+        WebUiProperties properties = new WebUiProperties();
         ExtendedModelMap model = new ExtendedModelMap();
 
-        String view = new MailKindPageController().desk(model);
+        String view = new MailKindPageController(client, properties).desk(model);
 
         assertThat(view).isEqualTo("admin/mail/kinds");
-        MailKindDesk desk = (MailKindDesk) model.getAttribute("desk");
-        assertThat(desk.lines()).hasSize(5);
-        assertThat(desk.failed()).isZero();
+        assertThat(((MailKindDesk) model.getAttribute("desk")).failed()).isZero();
+        verify(client, never()).mailKinds();
     }
 }

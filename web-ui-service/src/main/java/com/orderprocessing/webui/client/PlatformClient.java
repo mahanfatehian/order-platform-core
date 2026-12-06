@@ -499,6 +499,47 @@ public class PlatformClient {
         return body == null ? new MailCountsView(0, 0) : body;
     }
 
+    public List<MailKindCountView> mailKinds() {
+        requireMailDesk();
+        List<MailKindCountView> body = notifications.get().uri("/api/admin/mail-sends/kinds")
+                .headers(headers -> headers.set("X-Internal-Api-Key", notificationInternalApiKey))
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+        return body == null ? List.of() : List.copyOf(body);
+    }
+
+    public InvoiceCopyPageView invoiceCopies(String token) {
+        InvoiceCopyPageView body = orders.get().uri("/api/admin/invoice-copies")
+                .headers(headers -> bearer(headers, token))
+                .retrieve()
+                .body(InvoiceCopyPageView.class);
+        return body == null ? InvoiceCopyPageView.empty() : body;
+    }
+
+    public InvoiceCopyPageView myInvoiceCopies(String token) {
+        InvoiceCopyPageView body = orders.get().uri("/api/invoices/mine")
+                .headers(headers -> bearer(headers, token))
+                .retrieve()
+                .body(InvoiceCopyPageView.class);
+        return body == null ? InvoiceCopyPageView.empty() : body;
+    }
+
+    public CarrierRejectionPageView carrierRejections(String token) {
+        CarrierRejectionPageView body = orders.get().uri("/api/admin/carrier-rejections")
+                .headers(headers -> bearer(headers, token))
+                .retrieve()
+                .body(CarrierRejectionPageView.class);
+        return body == null ? CarrierRejectionPageView.empty() : body;
+    }
+
+    public StatusHistoryPageView statusHistory(String token) {
+        StatusHistoryPageView body = orders.get().uri("/api/admin/status-history")
+                .headers(headers -> bearer(headers, token))
+                .retrieve()
+                .body(StatusHistoryPageView.class);
+        return body == null ? StatusHistoryPageView.empty() : body;
+    }
+
     public ReconciliationReportView reconciliation(String token) {
         ReconciliationReportView body = orders.get().uri("/api/admin/reconciliation")
                 .headers(headers -> bearer(headers, token))

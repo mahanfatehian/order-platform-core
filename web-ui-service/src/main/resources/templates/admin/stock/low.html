@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Read only</p>
+            <h1>Low stock</h1>
+            <p>A product is listed when five or fewer units are available. Opening this page does not receive stock and does not change a quantity.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="low-stock">
+        <p th:if="${desk.empty()}" id="low-stock-empty">No product is at or below the threshold.</p>
+        <table class="table data-table" th:if="${!desk.empty()}">
+            <thead><tr><th>Product</th><th>SKU</th><th>Available</th></tr></thead>
+            <tbody>
+            <tr th:each="line : ${desk.lines()}">
+                <td th:text="${line.name()}">name</td>
+                <td th:text="${line.sku()}">sku</td>
+                <td th:text="${line.available()}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

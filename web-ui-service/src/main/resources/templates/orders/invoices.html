@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Your copies</p>
+            <h1>Invoices</h1>
+            <p>These are copies of invoices already stored for your orders. Opening this page does not issue an invoice and does not move money.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="my-invoices">
+        <p th:if="${desk.empty()}" id="my-invoices-empty">No invoice copy is stored for your orders.</p>
+        <table class="table data-table" th:if="${!desk.empty()}">
+            <thead><tr><th>Order</th><th>Goods</th><th>Tax</th><th>Charged</th></tr></thead>
+            <tbody>
+            <tr th:each="line : ${desk.lines()}">
+                <td class="mono" th:text="${line.orderId()}">order</td>
+                <td th:text="${line.goodsMinor()}">0</td>
+                <td th:text="${line.taxMinor()}">0</td>
+                <td th:text="${line.chargedMinor()}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

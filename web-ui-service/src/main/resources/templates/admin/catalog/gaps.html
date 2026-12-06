@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Catalog gap</p>
+            <h1>Missing pictures</h1>
+            <p>An active product is listed when it has no picture. Opening this page does not upload a picture and does not hide the product.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="picture-gaps">
+        <p th:if="${desk.empty()}" id="picture-gaps-empty">Every active product has a picture.</p>
+        <table class="table data-table" th:if="${!desk.empty()}">
+            <thead><tr><th>Product</th><th>SKU</th></tr></thead>
+            <tbody>
+            <tr th:each="line : ${desk.lines()}">
+                <td th:text="${line.name()}">name</td>
+                <td th:text="${line.sku()}">sku</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
