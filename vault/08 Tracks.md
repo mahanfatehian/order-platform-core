@@ -36,6 +36,10 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 30 | [[Invoice copies]] | An administrator reads invoice copies. A copy repeats stored rials. It does not issue and does not name a tax authority. |
 | 31 | [[Carrier rejections]] | An administrator reads carrier rejections. A rejection has a reference and a reason. It has no rate and no price. |
 | 32 | [[Mail kinds]] | An administrator reads sent and failed counts for each fact kind. The page has no body. Reading does not retry. |
+| 33 | [[Low stock]] | An administrator reads products at or below five available units. The read does not change quantity. |
+| 34 | [[Missing pictures]] | An administrator reads active products with no picture. The read does not upload one. |
+| 35 | [[Status history desk]] | An administrator reads status changes newest first. The read does not change an order. |
+| 36 | [[Fulfillment gaps]] | An administrator reads open orders missing a street or a city. The read does not ship. |
 
 ## Already written inside the money track
 
