@@ -30,6 +30,17 @@ public class InvoiceCopyService {
     }
 
     @Transactional(readOnly = true)
+    public InvoiceCopyPage owned(java.util.UUID userId) {
+        if (userId == null) {
+            return new InvoiceCopyPage(java.util.List.of(), false);
+        }
+        var rows = copies.findOwned(userId, org.springframework.data.domain.PageRequest.of(0, InvoiceCopyPage.LIMIT + 1));
+        boolean truncated = rows.size() > InvoiceCopyPage.LIMIT;
+        var page = rows.stream().limit(InvoiceCopyPage.LIMIT).map(InvoiceCopyRow::toCopy).toList();
+        return new InvoiceCopyPage(page, truncated);
+    }
+
+    @Transactional(readOnly = true)
     public InvoiceCopyPage latest() {
         var rows = copies.findAllByOrderByCopiedAtDescIdDesc(PageRequest.of(0, InvoiceCopyPage.LIMIT + 1));
         boolean truncated = rows.size() > InvoiceCopyPage.LIMIT;
