@@ -89,6 +89,7 @@ class WebUiMvcTest {
         when(authenticatedClient.adminUser(any())).thenReturn(userView);
         when(authenticatedClient.adminUsers(anyInt(), anyInt(), anyString())).thenReturn(new PageResponse<>(List.of(userView), 0, 20, 1, 1, true, true));
         when(authenticatedClient.adminProducts(anyInt(), anyInt(), anyString())).thenReturn(new PageResponse<>(List.of(product), 0, 20, 1, 1, true, true));
+        when(authenticatedClient.adminProduct(any())).thenReturn(product);
         when(authenticatedClient.inventory(anyInt(), anyInt(), anyString())).thenReturn(new PageResponse<>(List.of(inventoryView), 0, 20, 1, 1, true, true));
         when(authenticatedClient.adminOrders(anyInt(), anyInt(), anyString(), anyString())).thenReturn(new PageResponse<>(List.of(order), 0, 20, 1, 1, true, true));
         when(authenticatedClient.fulfillmentOrders(anyInt(), anyInt(), anyString()))

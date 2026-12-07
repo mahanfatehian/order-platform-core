@@ -9,6 +9,7 @@ import com.orderprocessing.webui.form.InventoryForm;
 import com.orderprocessing.webui.form.ProductForm;
 import com.orderprocessing.webui.form.StockReceiptForm;
 import com.orderprocessing.webui.form.WalletCreditForm;
+import com.orderprocessing.webui.shop.FulfillmentChecklist;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -326,7 +327,9 @@ public class AdminController {
     }
 
     private void populateOrderStatusModel(UUID id, Model model) {
-        model.addAttribute("order", client.order(id));
+        OrderView order = client.order(id);
+        model.addAttribute("order", order);
+        model.addAttribute("openSteps", FulfillmentChecklist.openSteps(order));
         model.addAttribute("history", client.orderHistory(id));
         model.addAttribute("statusEndpoint", "/admin/orders/" + id + "/status");
         model.addAttribute("cancelEndpoint", "/admin/orders/" + id + "/cancel");

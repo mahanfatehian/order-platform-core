@@ -1,0 +1,28 @@
+package com.orderprocessing.webui.shop;
+
+import java.util.List;
+
+public final class OperatorNav {
+    private OperatorNav() {
+    }
+
+    public static List<OperatorLink> admin() {
+        return List.of(
+                link("/admin/invoices", "Invoice copies", "A copy does not issue and does not name a tax authority."),
+                link("/admin/carrier-rejections", "Carrier rejections", "A rejection has no price and does not ship."),
+                link("/admin/mail/kinds", "Mail kinds", "A count has no body and reading does not retry."),
+                link("/admin/low-stock", "Low stock", "The list does not receive stock."),
+                link("/admin/picture-gaps", "Missing pictures", "The list does not upload a picture."),
+                link("/admin/status-history", "Status history", "The read does not change an order."),
+                link("/admin/fulfillment-gaps", "Fulfillment gaps", "The read does not write an address or ship."),
+                link("/admin/readiness", "Readiness", "A clear count is not a launch."));
+    }
+
+    public static List<OperatorLink> customer() {
+        return List.of(link("/account/invoices", "Invoices", "These copies do not issue and do not move money."));
+    }
+
+    private static OperatorLink link(String path, String label, String rule) {
+        return new OperatorLink(path, label, rule);
+    }
+}

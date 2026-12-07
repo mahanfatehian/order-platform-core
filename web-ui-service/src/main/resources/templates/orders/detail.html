@@ -2,6 +2,7 @@
 <section layout:fragment="content"><nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a th:href="@{/app/orders}">My orders</a></li><li class="breadcrumb-item active mono" th:text="${#strings.substring(order.id().toString(),0,8)}">id</li></ol></nav>
     <header class="page-heading"><div><p class="eyebrow">Order detail</p><h1 class="mono" th:text="${order.id()}">Order</h1><p th:text="|Created ${#temporals.format(order.createdAt(),'MMM d, yyyy HH:mm')}|">Created</p></div></header>
     <div th:replace="~{orders/_status :: status}"></div>
+    <div th:replace="~{orders/_open-steps :: steps}"></div>
     <p id="wallet-tender" th:if="${order.walletHoldId() != null}">Wallet <span th:text="${order.walletTender()}">HELD</span> <span th:text="${order.walletAmountMinor()}">0</span> minor units. The balance is not edited here.</p>
     <p id="invoice-snapshot" th:if="${order.taxAmountMinor() != null}">Invoice snapshot: tax <span th:text="${order.taxAmountMinor()}">0</span> rials at <span th:text="${order.taxRateBps()}">0</span> basis points. This page does not name a tax authority. <a id="invoice-link" th:href="@{/app/orders/{id}/invoice(id=${order.id()})}">Open the invoice</a></p>
     <section class="surface surface--padded mt-3" aria-label="Ship-to address"><div th:replace="~{orders/_ship-to :: snapshot(${order})}"></div></section>

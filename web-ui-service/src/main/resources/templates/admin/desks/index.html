@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Not a launch</p>
+            <h1 id="operator-desks">Operator desks</h1>
+            <p>Each desk is a read. Opening this page does not move money, receive stock, or ship.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive mt-3">
+        <table class="table data-table">
+            <thead><tr><th>Desk</th><th>Rule</th></tr></thead>
+            <tbody>
+            <tr th:each="desk : ${desks}">
+                <td data-label="Desk"><a th:href="@{${desk.path()}}" th:text="${desk.label()}">Desk</a></td>
+                <td data-label="Rule" th:text="${desk.rule()}">A read does not change the shop.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
