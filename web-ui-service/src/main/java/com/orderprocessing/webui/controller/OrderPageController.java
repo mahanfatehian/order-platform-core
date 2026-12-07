@@ -7,6 +7,7 @@ import com.orderprocessing.webui.dto.PaginationLinks;
 import com.orderprocessing.webui.exception.BackendClientException;
 import com.orderprocessing.webui.shop.CustomerInvoice;
 import com.orderprocessing.webui.shop.CustomerReturn;
+import com.orderprocessing.webui.shop.FulfillmentChecklist;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -75,7 +76,9 @@ public class OrderPageController {
     }
 
     private void populateStatusModel(UUID id, Model model) {
-        model.addAttribute("order", client.order(id));
+        OrderView order = client.order(id);
+        model.addAttribute("order", order);
+        model.addAttribute("openSteps", FulfillmentChecklist.openSteps(order));
         model.addAttribute("history", client.orderHistory(id));
         model.addAttribute("returnStatus", recordedReturn(id));
         model.addAttribute("statusEndpoint", "/app/orders/" + id + "/status");

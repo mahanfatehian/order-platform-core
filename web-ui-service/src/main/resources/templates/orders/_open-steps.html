@@ -1,0 +1,8 @@
+<section th:fragment="steps" id="open-steps" class="surface surface--padded mt-3" xmlns:th="http://www.thymeleaf.org">
+    <h2>Open steps</h2>
+    <p>Reading these steps does not pack, ship, or move money.</p>
+    <ul>
+        <li th:each="step : ${openSteps}" th:text="${step}">Packing is still a human command.</li>
+    </ul>
+    <p th:if="${#lists.isEmpty(openSteps)}">No listed step is open. This is not a launch.</p>
+</section>
