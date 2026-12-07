@@ -15,6 +15,8 @@
                 <a th:href="@{/app/orders}"><i class="bi bi-receipt" aria-hidden="true"></i>My orders</a>
                 <a th:href="@{/app/addresses}"><i class="bi bi-geo-alt" aria-hidden="true"></i>Addresses</a>
                 <a th:href="@{/app/wallet}"><i class="bi bi-wallet2" aria-hidden="true"></i>Wallet</a>
+                <a th:each="link : ${customerDeskLinks}" th:href="@{${link.path()}}"
+                   th:attr="title=${link.rule()}"><i class="bi bi-receipt-cutoff" aria-hidden="true"></i><span th:text="${link.label()}">Invoices</span></a>
                 <a th:href="@{/app/cart}"><i class="bi bi-bag" aria-hidden="true"></i>Cart
                     <span id="side-cart-count" class="nav-count" th:text="${cartCount}">0</span></a>
                 <a th:href="@{/app/profile}"><i class="bi bi-person" aria-hidden="true"></i>Profile</a>
@@ -49,6 +51,9 @@
                 <a th:href="@{/admin/tax}"><i class="bi bi-percent" aria-hidden="true"></i>Tax rate</a>
                 <a th:href="@{/admin/mail}"><i class="bi bi-envelope" aria-hidden="true"></i>Mail desk</a>
                 <a th:href="@{/admin/reconciliation}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Reconciliation</a>
+                <a th:href="@{/admin/desks}"><i class="bi bi-signpost" aria-hidden="true"></i>Operator desks</a>
+                <a th:each="link : ${adminDeskLinks}" th:href="@{${link.path()}}"
+                   th:attr="title=${link.rule()}"><i class="bi bi-list-check" aria-hidden="true"></i><span th:text="${link.label()}">Desk</span></a>
                 <a th:href="@{/admin/system}"><i class="bi bi-activity" aria-hidden="true"></i>System status</a>
             </nav>
         </div>

@@ -3,6 +3,7 @@ package com.orderprocessing.webui.controller;
 import com.orderprocessing.webui.config.WebUiProperties;
 import com.orderprocessing.webui.model.UiAuthenticatedUser;
 import com.orderprocessing.webui.service.CartService;
+import com.orderprocessing.webui.shop.OperatorNav;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.Authentication;
@@ -45,4 +46,14 @@ public class GlobalModelAdvice {
 
     @ModelAttribute("cartMaximumQuantity")
     public int cartMaximumQuantity() { return properties.getCart().getMaximumQuantity(); }
+
+    @ModelAttribute("adminDeskLinks")
+    public java.util.List<com.orderprocessing.webui.shop.OperatorLink> adminDeskLinks() {
+        return OperatorNav.admin();
+    }
+
+    @ModelAttribute("customerDeskLinks")
+    public java.util.List<com.orderprocessing.webui.shop.OperatorLink> customerDeskLinks() {
+        return OperatorNav.customer();
+    }
 }
