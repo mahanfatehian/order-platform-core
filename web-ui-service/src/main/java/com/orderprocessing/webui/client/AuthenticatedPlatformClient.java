@@ -52,6 +52,14 @@ public class AuthenticatedPlatformClient {
     public UserView updateProfile(ProfileForm form) { return mutate(token -> client.updateProfile(token, form)); }
     public Void changePassword(ChangePasswordForm form) { return mutate(token -> { client.changePassword(token, form); return null; }); }
     public PageResponse<UserView> adminUsers(int page, int size, String search) { return get(t -> client.adminUsers(t, page, size, search)); }
+    public TopupStartView startTopup(long amountRials, String idempotencyKey) {
+        return mutate(token -> client.startTopup(token, amountRials, idempotencyKey));
+    }
+
+    public TopupChargeView completeTopup(UUID intentId, String authority, String rawStatus, long reportedAmountRials) {
+        return mutate(token -> client.completeTopup(token, intentId, authority, rawStatus, reportedAmountRials));
+    }
+
     public WalletEntryView creditWallet(UUID userId, long amount, String reason, String idempotencyKey) {
         return mutate(t -> client.creditWallet(t, userId, amount, reason, idempotencyKey));
     }

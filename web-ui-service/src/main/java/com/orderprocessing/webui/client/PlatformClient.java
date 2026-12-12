@@ -418,6 +418,24 @@ public class PlatformClient {
         }
     }
 
+    public TopupStartView startTopup(String token, long amountRials, String idempotencyKey) {
+        return wallets.post().uri("/api/wallets/me/topups")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("amountRials", amountRials, "idempotencyKey", idempotencyKey))
+                .retrieve().body(TopupStartView.class);
+    }
+
+    public TopupChargeView completeTopup(String token, UUID intentId, String authority, String rawStatus,
+                                         long reportedAmountRials) {
+        return wallets.post().uri("/api/wallets/me/topups/callback")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("intentId", intentId, "authority", authority, "rawStatus", rawStatus,
+                        "reportedAmountRials", reportedAmountRials))
+                .retrieve().body(TopupChargeView.class);
+    }
+
     public WalletEntryView creditWallet(String token, UUID userId, long amount, String reason, String idempotencyKey) {
         return wallets.post().uri("/api/wallets/{userId}/credits", userId)
                 .headers(headers -> bearer(headers, token))

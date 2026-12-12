@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Wallet</p>
+            <h1>Add rials</h1>
+            <p>The wallet is charged only after the gateway procedure succeeds. A pending, failed, or cancelled return does not charge it. This page is not a launch.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <p th:if="${charged == true}">Wallet charged.</p>
+        <p th:if="${charged == false}">Wallet not charged. <span th:text="${outcome}">FAILED</span></p>
+        <form th:action="@{/app/topup}" method="post">
+            <label class="form-label" for="amountRials">Amount in rials</label>
+            <input id="amountRials" class="form-control" name="amountRials" type="number" min="1" required>
+            <button class="btn btn-primary mt-3" type="submit">Start gateway</button>
+        </form>
+        <div th:if="${start != null}" class="mt-4">
+            <p>Gateway <span th:text="${start.gatewayId()}">iran-sandbox</span> froze <span th:text="${start.amountRials()}">0</span> rials. The sandbox is not a bank.</p>
+            <p>Return location: <span class="mono" th:text="${start.location()}">/app/topup</span></p>
+            <form th:action="@{/app/topup/callback}" method="post">
+                <input type="hidden" name="intentId" th:value="${start.intentId()}">
+                <input type="hidden" name="authority" th:value="${start.authority()}">
+                <label class="form-label" for="rawStatus">Gateway status</label>
+                <input id="rawStatus" class="form-control" name="rawStatus" value="OK" required>
+                <label class="form-label" for="reportedAmountRials">Reported rials</label>
+                <input id="reportedAmountRials" class="form-control" name="reportedAmountRials" type="number" th:value="${start.amountRials()}" required>
+                <button class="btn btn-outline-primary mt-3" type="submit">Complete procedure</button>
+            </form>
+        </div>
+    </section>
+</section>
+</html>
