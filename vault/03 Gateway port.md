@@ -32,7 +32,9 @@ The base app creates neither intent. It still has the tables and the verify func
 
 ## Callback rule
 
-The callback is public and untrusted. Verification uses the provider's server-side confirm call where the provider has one. The result is applied with the intent's idempotency key. A second callback with the same payment returns the first ledger entry. A callback whose amount differs is stored as a failed attempt and posts nothing.
+The callback is public to the shop and untrusted. The shop asks the wallet to verify. Verification uses the adapter's server-side confirm. The wallet posts only when the verdict is `SUCCEEDED` and the frozen rial amount matches the stored intent. Pending, failed, cancelled, and a mismatched amount record an attempt and post nothing. A second success with the same provider reference returns the first ledger entry.
+
+The reference adapter is `iran-sandbox` in `gateway-iran`. It is not a live Iranian bank. A company adapter implements `PaymentGateway`, is registered by id, and does not edit the ledger. See `docs/shop-gateway.md`.
 
 ## Mapping guide for a later developer
 
