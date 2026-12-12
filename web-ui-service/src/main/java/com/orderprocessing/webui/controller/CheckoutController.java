@@ -7,6 +7,7 @@ import com.orderprocessing.webui.dto.OrderView;
 import com.orderprocessing.webui.dto.WalletBalanceView;
 import com.orderprocessing.webui.money.CheckoutCharge;
 import com.orderprocessing.webui.money.CheckoutReview;
+import com.orderprocessing.webui.money.CheckoutShortfall;
 import org.springframework.beans.factory.annotation.Value;
 import com.orderprocessing.webui.exception.BackendClientException;
 import com.orderprocessing.webui.service.CartService;
@@ -68,6 +69,8 @@ public class CheckoutController {
         model.addAttribute("wallet", balance);
         model.addAttribute("charge", review.charge());
         model.addAttribute("walletShort", review.shortBalance());
+        model.addAttribute("shortfall", CheckoutShortfall.rials(
+                review.charge().chargedMinor(), balance == null ? null : balance.available()));
         return "checkout/review";
     }
 

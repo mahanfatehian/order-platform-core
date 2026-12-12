@@ -5,7 +5,7 @@
         <div>
             <p class="eyebrow">Wallet</p>
             <h1>Add rials</h1>
-            <p>The wallet is charged only after the gateway procedure succeeds. A pending, failed, or cancelled return does not charge it. This page is not a launch.</p>
+            <p>Return from the gateway to charge the wallet. A pending, failed, or cancelled return does not charge it. This page is not a launch.</p>
         </div>
     </header>
     <section class="surface surface--padded">
@@ -18,7 +18,7 @@
         </form>
         <div th:if="${start != null}" class="mt-4">
             <p>Gateway <span th:text="${start.gatewayId()}">iran-sandbox</span> froze <span th:text="${start.amountRials()}">0</span> rials. The sandbox is not a bank.</p>
-            <p>Return location: <span class="mono" th:text="${start.location()}">/app/topup</span></p>
+            <p><a class="btn btn-primary" th:href="${start.location()}">Return from the gateway</a></p>
             <form th:action="@{/app/topup/callback}" method="post">
                 <input type="hidden" name="intentId" th:value="${start.intentId()}">
                 <input type="hidden" name="authority" th:value="${start.authority()}">

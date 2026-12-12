@@ -46,7 +46,13 @@
                     <span>Available</span>
                     <strong id="checkout-available" th:text="${wallet != null} ? ${wallet.available()} : 'none'">0</strong>
                 </div>
-                <p th:if="${walletShort}" id="wallet-short" class="small">This balance cannot cover the order. Confirm stays disabled. An open hold is reserved, not spent.</p>
+                <p th:if="${walletShort}" id="wallet-short" class="small">This balance cannot cover the order. Confirm stays disabled until the gateway succeeds. An open hold is reserved, not spent.</p>
+                <form th:if="${walletShort and shortfall > 0}" th:action="@{/app/topup}" method="post" class="mb-3">
+                    <input type="hidden" name="amountRials" th:value="${shortfall}">
+                    <input type="hidden" name="next" value="/app/checkout">
+                    <button class="btn btn-outline-primary w-100" type="submit">Pay <span th:text="${shortfall}">0</span> rials through the gateway</button>
+                    <p class="small muted mt-2">The wallet is charged only after the gateway succeeds. This does not place the order.</p>
+                </form>
                 <p class="small muted">The order begins pending while inventory is reserved. You can cancel until warehouse packing starts.</p>
                 <div th:if="${addresses.isEmpty()}" class="alert alert-warning" role="alert">
                     <span>Add an Iran address before placing the order.</span>
