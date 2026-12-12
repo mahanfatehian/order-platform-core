@@ -6,11 +6,10 @@ This is how the owner charges a wallet from a payment gateway (درگاه پرد
 
 1. Start the stack as the README describes.
 2. Leave `payment.gateway` unset, or set it to `iran-sandbox`.
-3. Sign in as a customer and open `/app/topup`.
-4. Enter an amount in rials. Starting the gateway does not credit the wallet.
-5. Complete the procedure with status `OK` and the same rial amount. The wallet is charged once.
-6. `PENDING`, `NOK`, `CANCELLED`, a wrong authority, or a different amount does not charge the wallet.
-7. Spend the credited rials at checkout. Pack and ship stay human commands.
+3. At checkout, if the wallet is short, choose **Pay the shortfall through the gateway**. That does not place the order.
+4. Return from the gateway. The shop asks the wallet to verify the authority it just issued. The wallet charges only if that verify succeeds.
+5. Place the order. Pack and ship stay human commands.
+6. A typed status of `PENDING`, `NOK`, or `CANCELLED`, a wrong authority, or a different amount does not charge the wallet.
 
 `AdminCredit` remains the operator command. It is not a درگاه. A customer top-up is not an admin credit.
 
