@@ -47,6 +47,16 @@
         </dependency>
         <dependency>
             <groupId>com.orderprocessing</groupId>
+            <artifactId>gateway-spi</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.orderprocessing</groupId>
+            <artifactId>gateway-iran</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.orderprocessing</groupId>
             <artifactId>wallet-service</artifactId>
             <version>${project.version}</version>
         </dependency>
