@@ -230,6 +230,13 @@ public class WalletLedger {
                 .orElseThrow(() -> WalletException.notFound("WALLET_NOT_FOUND", "No wallet for this hold"));
     }
 
+    public UUID openWallet(UUID userId) {
+        if (userId == null) {
+            throw WalletException.badRequest("USER_REQUIRED", "A wallet needs a user");
+        }
+        return wallets.findByUserId(userId).orElseGet(() -> createWallet(userId)).getId();
+    }
+
     private Wallet createWallet(UUID userId) {
         Wallet wallet = new Wallet();
         wallet.setId(UUID.randomUUID());
