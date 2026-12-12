@@ -11,8 +11,8 @@ public class GatewayConfiguration {
     @Bean
     public PaymentGateway paymentGateway(@Value("${payment.gateway:iran-sandbox}") String id) {
         if (IranSandboxGateway.ID.equals(id)) {
-            return new IranSandboxGateway();
+            return GatewaySelector.select(id, new IranSandboxGateway());
         }
-        return new ClosedGateway(id);
+        return GatewaySelector.select(id);
     }
 }
