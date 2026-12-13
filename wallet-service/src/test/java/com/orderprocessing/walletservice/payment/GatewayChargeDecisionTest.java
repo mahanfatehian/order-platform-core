@@ -42,6 +42,9 @@ class GatewayChargeDecisionTest {
                 .isEqualTo("AMOUNT_MISMATCH");
         assertThat(GatewayChargeDecision.decide(null, verdict(intentId, GatewayOutcome.SUCCEEDED, 1000)).reason())
                 .isEqualTo("NO_INTENT");
+        GatewayVerdict dollars = new GatewayVerdict(GatewayOutcome.SUCCEEDED, intentId, 1000, "USD", "ref", "auth");
+        assertThat(GatewayChargeDecision.decide(intent, dollars).action())
+                .isEqualTo(GatewayChargeDecision.Action.REFUSE);
     }
 
     private static GatewayVerdict verdict(UUID intentId, GatewayOutcome outcome, long amount) {

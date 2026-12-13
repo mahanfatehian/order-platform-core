@@ -1,5 +1,6 @@
 package com.orderprocessing.walletservice.payment;
 
+import com.orderprocessing.gateway.CountryCharge;
 import com.orderprocessing.gateway.GatewayOutcome;
 import com.orderprocessing.gateway.GatewayVerdict;
 
@@ -55,7 +56,8 @@ public final class GatewayChargeDecision {
         if (intent.status() != PaymentIntentStatus.CREATED) {
             return Result.refuse("INTENT_CLOSED");
         }
-        if (verdict.amountRials() != intent.amount() || !"IRR".equals(verdict.currency())
+        if (verdict.amountRials() != intent.amount()
+                || !CountryCharge.mayPost(verdict.currency(), CountryCharge.RIAL_MINOR_UNIT, verdict.outcome())
                 || !verdict.currency().equals(intent.currency())) {
             return Result.refuse("AMOUNT_MISMATCH");
         }
