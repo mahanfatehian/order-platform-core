@@ -3,6 +3,7 @@ package com.orderprocessing.webui.controller;
 import com.orderprocessing.webui.client.AuthenticatedPlatformClient;
 import com.orderprocessing.webui.dto.TopupChargeView;
 import com.orderprocessing.webui.dto.TopupStartView;
+import com.orderprocessing.webui.money.SalePlacement;
 import com.orderprocessing.webui.money.TopupReturn;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -18,9 +19,11 @@ import java.util.UUID;
 public class TopupPageController {
     static final String PENDING = TopupPageController.class.getName() + ".PENDING";
     private final AuthenticatedPlatformClient client;
+    private final CheckoutController checkout;
 
-    public TopupPageController(AuthenticatedPlatformClient client) {
+    public TopupPageController(AuthenticatedPlatformClient client, CheckoutController checkout) {
         this.client = client;
+        this.checkout = checkout;
     }
 
     @GetMapping("/app/topup")
@@ -31,6 +34,9 @@ public class TopupPageController {
         if (TopupReturn.canComplete(pending, intent, authority)) {
             TopupChargeView result = client.completeTopup(intent, authority, "OK", pending.amountRials());
             session.removeAttribute(PENDING);
+            if (result.charged() && SalePlacement.placeAfterCharge(true, pending.placeOrder(), pending.next())) {
+                return checkout.placeFromSession(session, redirect);
+            }
             if (result.charged()) {
                 redirect.addFlashAttribute("success", "Wallet charged. You can place the order. This is not a launch.");
                 return "redirect:" + TopupReturn.safeNext(pending.next());
@@ -47,9 +53,12 @@ public class TopupPageController {
     @PostMapping("/app/topup")
     public String start(@RequestParam long amountRials,
                         @RequestParam(defaultValue = "/app") String next,
+                        @RequestParam(defaultValue = "false") boolean placeOrder,
                         HttpSession session, Model model) {
         TopupStartView start = client.startTopup(amountRials, UUID.randomUUID().toString());
-        session.setAttribute(PENDING, new TopupReturn.Pending(start.intentId(), start.amountRials(), TopupReturn.safeNext(next)));
+        String safeNext = TopupReturn.safeNext(next);
+        session.setAttribute(PENDING, new TopupReturn.Pending(
+                start.intentId(), start.amountRials(), safeNext, placeOrder && "/app/checkout".equals(safeNext)));
         model.addAttribute("start", start);
         model.addAttribute("charged", null);
         return "wallet/topup";

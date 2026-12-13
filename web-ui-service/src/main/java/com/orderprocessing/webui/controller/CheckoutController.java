@@ -132,6 +132,15 @@ public class CheckoutController {
         return "redirect:/app/orders/" + order.id();
     }
 
+    public String placeFromSession(HttpSession session, RedirectAttributes redirect) {
+        if (!(session.getAttribute(KEY) instanceof String idempotencyKey)
+                || !(session.getAttribute(REVIEWED_ADDRESS) instanceof UUID addressId)) {
+            redirect.addFlashAttribute("warning", "Wallet charged. Choose a ship-to address, then place the order.");
+            return "redirect:/app/checkout";
+        }
+        return create(idempotencyKey, addressId, session, redirect);
+    }
+
     /**
      * Keeps the outstanding key while the cart is unchanged.
      *

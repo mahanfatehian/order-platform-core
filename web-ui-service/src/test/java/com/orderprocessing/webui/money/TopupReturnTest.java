@@ -10,7 +10,7 @@ class TopupReturnTest {
     @Test
     void aReturnCompletesOnlyWhenTheShopFrozeThatIntent() {
         UUID intentId = UUID.randomUUID();
-        TopupReturn.Pending pending = new TopupReturn.Pending(intentId, 1500, "/app/checkout");
+        TopupReturn.Pending pending = new TopupReturn.Pending(intentId, 1500, "/app/checkout", true);
 
         assertThat(TopupReturn.canComplete(pending, intentId, "auth-1")).isTrue();
         assertThat(TopupReturn.canComplete(pending, UUID.randomUUID(), "auth-1")).isFalse();

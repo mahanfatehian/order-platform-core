@@ -10,7 +10,7 @@ public final class TopupReturn {
     private TopupReturn() {
     }
 
-    public record Pending(UUID intentId, long amountRials, String next) {
+    public record Pending(UUID intentId, long amountRials, String next, boolean placeOrder) {
     }
 
     public static boolean canComplete(Pending pending, UUID intentId, String authority) {
