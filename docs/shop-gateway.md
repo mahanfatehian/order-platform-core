@@ -9,7 +9,7 @@ This is how the owner charges a wallet from a payment gateway (درگاه پرد
 3. At checkout, with a ship-to address chosen, choose **Pay this order through the gateway**.
 4. Return from the gateway. The wallet charges only if verify succeeds. The order is placed only after that charge. Pack and ship stay human commands.
 5. A pending, failed, cancelled, or mismatched return does not charge the wallet and does not place the order.
-6. A company gateway is another `GatewayAdapter` with its own id. It does not edit the ledger. `iran-sandbox` is not a bank.
+6. A company gateway is `iran-company`. Set `payment.gateway=iran-company` and `payment.iran.merchant-id`. A blank merchant id charges nothing. Override `confirm` to call that company's درگاه. Do not return succeeded unless the provider confirmed. Another country implements `PaymentGateway` with its own id. The ledger posts only IRR, minor unit 1, after `SUCCEEDED`.
 
 `AdminCredit` remains the operator command. It is not a درگاه. A customer top-up is not an admin credit.
 
