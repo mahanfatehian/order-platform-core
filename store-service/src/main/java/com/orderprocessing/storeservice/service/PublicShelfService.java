@@ -29,21 +29,26 @@ public class PublicShelfService {
         this.window = window;
     }
 
-    @Transactional(readOnly = true)
     public PublicShelfResponse shelf(String query, String category, boolean inStock) {
+        return shelf(query, category, inStock, 0);
+    }
+
+    @Transactional(readOnly = true)
+    public PublicShelfResponse shelf(String query, String category, boolean inStock, int page) {
         String wanted = category == null ? "" : category.trim();
-        PageResponse<ProductDTO> page = products.getCatalog(
+        int safePage = Math.max(0, page);
+        PageResponse<ProductDTO> listed = products.getCatalog(
                 query == null ? "" : query,
                 inStock,
-                PageRequest.of(0, PAGE_SIZE, Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by("id"))));
-        List<PublicProductResponse> shown = page.content().stream()
+                PageRequest.of(safePage, PAGE_SIZE, Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by("id"))));
+        List<PublicProductResponse> shown = listed.content().stream()
                 .filter(product -> product.isActive())
                 .filter(product -> wanted.isEmpty() || wanted.equalsIgnoreCase(product.getCategory()))
                 .map(this::publish)
                 .sorted(Comparator.comparing(PublicProductResponse::name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
         List<String> names = categories.list().stream().map(row -> row.getName()).sorted(String.CASE_INSENSITIVE_ORDER).toList();
-        return new PublicShelfResponse(window.read(), names, shown, page.totalElements() > PAGE_SIZE);
+        return new PublicShelfResponse(window.read(), names, shown, !listed.last());
     }
 
     @Transactional(readOnly = true)

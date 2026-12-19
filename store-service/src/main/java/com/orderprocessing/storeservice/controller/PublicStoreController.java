@@ -42,8 +42,9 @@ public class PublicStoreController {
     public PublicShelfResponse shelf(
             @RequestParam(defaultValue = "") @Size(max = 80) String q,
             @RequestParam(defaultValue = "") @Size(max = 80) String category,
-            @RequestParam(defaultValue = "false") boolean inStock) {
-        return shelf.shelf(q, category, inStock);
+            @RequestParam(defaultValue = "false") boolean inStock,
+            @RequestParam(defaultValue = "0") int page) {
+        return shelf.shelf(q, category, inStock, page);
     }
 
     @GetMapping("/products/{id}")

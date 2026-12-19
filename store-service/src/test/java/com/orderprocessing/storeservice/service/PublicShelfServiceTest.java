@@ -33,7 +33,7 @@ class PublicShelfServiceTest {
     void anInactiveProductIsNotOnTheShelf() {
         ProductDTO hidden = product("Old lamp", false);
         ProductDTO shown = product("Desk lamp", true);
-        when(window.read()).thenReturn(new ShopWindowResponse("Shop", ""));
+        when(window.read()).thenReturn(new ShopWindowResponse("Shop", "", ""));
         when(categories.list()).thenReturn(List.of(category("Lamps")));
         when(products.getCatalog(anyString(), anyBoolean(), any()))
                 .thenReturn(new PageResponse<>(List.of(hidden, shown), 0, 48, 2, 1, true, true));
@@ -43,13 +43,24 @@ class PublicShelfServiceTest {
 
     @Test
     void aCategoryFilterKeepsOnlyThatShelf() {
-        when(window.read()).thenReturn(new ShopWindowResponse("Shop", ""));
+        when(window.read()).thenReturn(new ShopWindowResponse("Shop", "", ""));
         when(categories.list()).thenReturn(List.of());
         when(products.getCatalog(anyString(), anyBoolean(), any())).thenReturn(new PageResponse<>(
                 List.of(product("Desk lamp", true, "Lamps"), product("Mug", true, "Kitchen")),
                 0, 48, 2, 1, true, true));
         assertThat(shelf.shelf("", "Lamps", false).products()).extracting(row -> row.name())
                 .containsExactly("Desk lamp");
+    }
+
+    @Test
+    void aLaterPageAsksTheCatalogForThatPage() {
+        when(window.read()).thenReturn(new ShopWindowResponse("Shop", "", ""));
+        when(categories.list()).thenReturn(List.of());
+        when(products.getCatalog(anyString(), anyBoolean(), any())).thenReturn(new PageResponse<>(
+                List.of(product("Page two", true)), 1, 48, 49, 2, false, true));
+        assertThat(shelf.shelf("", "", false, 1).products()).extracting(row -> row.name())
+                .containsExactly("Page two");
+        assertThat(shelf.shelf("", "", false, 1).truncated()).isFalse();
     }
 
     @Test
