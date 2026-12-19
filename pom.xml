@@ -17,7 +17,8 @@
          <module>store-service</module>
          <module>order-service</module>
          <module>gateway-spi</module>
-        <module>gateway-iran</module>
+         <module>gateway-example</module>
+         <module>gateway-iran</module>
         <module>wallet-service</module>
          <module>notification-service</module>
          <module>discovery-service</module>
