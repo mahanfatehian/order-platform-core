@@ -28,13 +28,14 @@ class ShopWindowServiceTest {
         when(windows.findById(ShopWindow.SINGLETON_ID)).thenReturn(Optional.empty());
         assertThat(service.read().displayName()).isEqualTo("Shop");
         assertThat(service.read().notice()).isEmpty();
+        assertThat(service.read().supportEmail()).isEmpty();
     }
 
     @Test
     void anAdministratorCanSetTheNotice() {
         when(windows.findById(ShopWindow.SINGLETON_ID)).thenReturn(Optional.empty());
         when(windows.save(org.mockito.ArgumentMatchers.any())).thenAnswer(call -> call.getArgument(0));
-        assertThat(service.replace(new ShopWindowRequest("North lamps", "Open today")).displayName())
+        assertThat(service.replace(new ShopWindowRequest("North lamps", "Open today", "shop@example.com")).displayName())
                 .isEqualTo("North lamps");
         ArgumentCaptor<ShopWindow> saved = ArgumentCaptor.forClass(ShopWindow.class);
         verify(windows).save(saved.capture());
@@ -44,7 +45,7 @@ class ShopWindowServiceTest {
 
     @Test
     void aRankingClaimIsRefused() {
-        assertThatThrownBy(() -> service.replace(new ShopWindowRequest("The #1 shop", "")))
+        assertThatThrownBy(() -> service.replace(new ShopWindowRequest("The #1 shop", "", "")))
                 .isInstanceOf(RankingClaimException.class);
     }
 }
