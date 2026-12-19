@@ -24,10 +24,15 @@ public class PublicStoreClient {
     }
 
     public PublicShelfView shelf(String query, String category, boolean inStock) {
+        return shelf(query, category, inStock, 0);
+    }
+
+    public PublicShelfView shelf(String query, String category, boolean inStock, int page) {
         String uri = UriComponentsBuilder.fromPath("/api/store/public/shelf")
                 .queryParam("q", query == null ? "" : query)
                 .queryParam("category", category == null ? "" : category)
                 .queryParam("inStock", inStock)
+                .queryParam("page", Math.max(0, page))
                 .build().encode().toUriString();
         return store.get().uri(uri).retrieve().body(new ParameterizedTypeReference<>() { });
     }
@@ -41,11 +46,14 @@ public class PublicStoreClient {
                 .retrieve().body(byte[].class);
     }
 
-    public void replaceWindow(String token, String displayName, String notice) {
+    public void replaceWindow(String token, String displayName, String notice, String supportEmail) {
         store.put().uri("/api/store/admin/window")
                 .headers(headers -> headers.setBearerAuth(token))
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                .body(java.util.Map.of("displayName", displayName, "notice", notice == null ? "" : notice))
+                .body(java.util.Map.of(
+                        "displayName", displayName,
+                        "notice", notice == null ? "" : notice,
+                        "supportEmail", supportEmail == null ? "" : supportEmail))
                 .retrieve().toBodilessEntity();
     }
 }

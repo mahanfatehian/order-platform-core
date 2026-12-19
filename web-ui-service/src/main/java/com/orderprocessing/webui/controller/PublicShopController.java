@@ -37,16 +37,17 @@ public class PublicShopController {
     public String shop(@RequestParam(defaultValue = "") String q,
                        @RequestParam(defaultValue = "") String category,
                        @RequestParam(defaultValue = "false") boolean inStock,
+                       @RequestParam(defaultValue = "0") int page,
                        Model model) {
         try {
-            PublicShelfView shelf = store.shelf(q, category, inStock);
+            PublicShelfView shelf = store.shelf(q, category, inStock, page);
             model.addAttribute("window", ShopFront.windowOrDefault(shelf.window()));
             model.addAttribute("categories", shelf.categories() == null ? List.of() : shelf.categories());
             model.addAttribute("shelves", ShopFront.shelves(shelf));
             model.addAttribute("truncated", shelf.truncated());
             model.addAttribute("unavailable", false);
         } catch (RestClientException exception) {
-            model.addAttribute("window", new ShopWindowView("Shop", ""));
+            model.addAttribute("window", new ShopWindowView("Shop", "", ""));
             model.addAttribute("categories", List.of());
             model.addAttribute("shelves", List.of());
             model.addAttribute("truncated", false);
@@ -55,6 +56,7 @@ public class PublicShopController {
         model.addAttribute("q", q);
         model.addAttribute("category", category);
         model.addAttribute("inStock", inStock);
+        model.addAttribute("page", Math.max(0, page));
         model.addAttribute("buyHref", ShopFront.buyHref());
         return "shop/index";
     }
@@ -81,9 +83,10 @@ public class PublicShopController {
 
     @PostMapping("/admin/shop-window")
     public String saveWindow(@RequestParam String displayName, @RequestParam(defaultValue = "") String notice,
+                             @RequestParam(defaultValue = "") String supportEmail,
                              RedirectAttributes redirect) {
         String token = tokens.current().orElseThrow().accessToken();
-        store.replaceWindow(token, displayName, notice);
+        store.replaceWindow(token, displayName, notice, supportEmail);
         redirect.addFlashAttribute("success", "Shop window saved");
         return "redirect:/shop";
     }

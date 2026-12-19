@@ -7,6 +7,7 @@
             <h1 th:text="${window.displayName()}">Shop</h1>
             <p th:if="${!#strings.isEmpty(window.notice())}" th:text="${window.notice()}">Open today</p>
             <p th:if="${unavailable}">The shelf could not be read. Nothing was invented in its place.</p>
+            <p th:if="${!#strings.isEmpty(window.supportEmail())}">Support: <span th:text="${window.supportEmail()}">shop@example.com</span></p>
             <p>Prices are rials. Sign in to buy. There is no guest checkout.</p>
         </div>
     </header>
@@ -22,7 +23,7 @@
         </label>
         <button class="btn btn-primary" type="submit">Search</button>
     </form>
-    <p th:if="${truncated}">The first page of the shelf is shown. Narrow the search to see a product that is not here.</p>
+    <p th:if="${truncated}"><a th:href="@{/shop(q=${q},category=${category},inStock=${inStock},page=${page + 1})}">Next page</a></p>
     <section th:each="shelf : ${shelves}" class="mt-4">
         <h2 th:text="${shelf.category()}">Lamps</h2>
         <div class="row g-3">
