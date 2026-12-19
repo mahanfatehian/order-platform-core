@@ -28,10 +28,11 @@
         <div class="row g-3">
             <article class="col-md-4" th:each="product : ${shelf.products()}">
                 <div class="surface p-3 h-100">
+                    <img th:if="${product.pictureId() != null}" th:src="@{/shop/products/{id}/pictures/{pictureId}(id=${product.id()},pictureId=${product.pictureId()})}" alt="">
                     <h3><a th:href="@{/shop/products/{id}(id=${product.id()})}" th:text="${product.name()}">Desk lamp</a></h3>
                     <p th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(product.price())}">120,000 rials</p>
                     <p th:text="${product.inStock()} ? 'In stock' : 'Out of stock'">In stock</p>
-                    <a class="btn btn-outline-primary" th:href="${buyHref}">Sign in to buy</a>
+                    <a class="btn btn-outline-primary" th:href="${T(com.orderprocessing.webui.shop.ShopReturn).buyHref('/shop/products/' + product.id())}">Sign in to buy</a>
                 </div>
             </article>
         </div>

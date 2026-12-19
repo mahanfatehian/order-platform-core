@@ -8,11 +8,12 @@
         </div>
     </header>
     <div class="surface p-3">
+        <img th:if="${product.pictureId() != null}" th:src="@{/shop/products/{id}/pictures/{pictureId}(id=${product.id()},pictureId=${product.pictureId()})}" alt="">
         <p th:text="${product.description()}">A lamp</p>
         <p th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(product.price())}">120,000 rials</p>
         <p th:text="${product.inStock()} ? (${product.availableQuantity()} + ' available') : 'Out of stock'">3 available</p>
         <p>Sign in to buy. This page does not place an order and does not charge a wallet.</p>
-        <a class="btn btn-primary" th:href="${buyHref}">Sign in to buy</a>
+        <a class="btn btn-primary" th:href="${T(com.orderprocessing.webui.shop.ShopReturn).buyHref('/shop/products/' + product.id())}">Sign in to buy</a>
         <a class="btn btn-outline-secondary" th:href="@{/shop}">Back to the shelf</a>
     </div>
 </section>
