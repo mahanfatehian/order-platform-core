@@ -15,7 +15,7 @@ class ShopFrontTest {
     @Test
     void productsAreGroupedByTheMerchantCategory() {
         PublicShelfView shelf = new PublicShelfView(
-                new ShopWindowView("North lamps", "Open today"),
+                new ShopWindowView("North lamps", "Open today", "shop@example.com"),
                 List.of("Lamps", "Kitchen"),
                 List.of(product("Desk lamp", "Lamps"), product("Mug", "Kitchen"), product("Floor lamp", "Lamps")),
                 false);

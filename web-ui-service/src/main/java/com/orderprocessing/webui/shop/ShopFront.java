@@ -32,7 +32,7 @@ public final class ShopFront {
 
     public static ShopWindowView windowOrDefault(ShopWindowView window) {
         if (window == null || window.displayName() == null || window.displayName().isBlank()) {
-            return new ShopWindowView("Shop", "");
+            return new ShopWindowView("Shop", "", "");
         }
         return window;
     }

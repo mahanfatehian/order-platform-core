@@ -12,6 +12,8 @@
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <label for="display-name">Name</label>
         <input id="display-name" class="form-control" name="displayName" required maxlength="80" th:value="${window.displayName()}">
+        <label class="mt-3" for="support-email">Support email</label>
+        <input id="support-email" class="form-control" name="supportEmail" maxlength="120" th:value="${window.supportEmail()}">
         <label class="mt-3" for="notice">Notice</label>
         <textarea id="notice" class="form-control" name="notice" maxlength="400" rows="4" th:text="${window.notice()}"></textarea>
         <button class="btn btn-primary mt-3" type="submit">Save</button>
