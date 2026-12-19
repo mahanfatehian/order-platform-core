@@ -26,6 +26,9 @@ public class ShopWindow {
     @Column(name = "notice", nullable = false, length = 400)
     private String notice;
 
+    @Column(name = "support_email", nullable = false, length = 120)
+    private String supportEmail = "";
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 }
