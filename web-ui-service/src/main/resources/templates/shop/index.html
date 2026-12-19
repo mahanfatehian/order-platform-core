@@ -1,11 +1,42 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><title>Shop</title></head>
-<body>
-<h1>Shop</h1>
-<p>Signed-in customers browse the catalog and pay through the gateway. There is no guest checkout.</p>
-<p>The wallet is charged only after the gateway verify succeeds. The order is placed only after that charge.</p>
-<p>The operator has not set a public domain. This is not a launch.</p>
-<p><a th:href="@{/login}">Sign in</a></p>
-</body>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">One shop</p>
+            <h1 th:text="${window.displayName()}">Shop</h1>
+            <p th:if="${!#strings.isEmpty(window.notice())}" th:text="${window.notice()}">Open today</p>
+            <p th:if="${unavailable}">The shelf could not be read. Nothing was invented in its place.</p>
+            <p>Prices are rials. Sign in to buy. There is no guest checkout.</p>
+        </div>
+    </header>
+    <form class="filter-bar surface" method="get" th:action="@{/shop}">
+        <label class="visually-hidden" for="shop-q">Search</label>
+        <input id="shop-q" class="form-control" type="search" name="q" th:value="${q}" placeholder="Search the shelf">
+        <select class="form-select" name="category" aria-label="Category">
+            <option value="">All categories</option>
+            <option th:each="name : ${categories}" th:value="${name}" th:text="${name}" th:selected="${name == category}">Lamps</option>
+        </select>
+        <label class="form-check d-flex align-items-center gap-2 px-2 mb-0">
+            <input class="form-check-input mt-0" type="checkbox" name="inStock" value="true" th:checked="${inStock}">In stock only
+        </label>
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <p th:if="${truncated}">The first page of the shelf is shown. Narrow the search to see a product that is not here.</p>
+    <section th:each="shelf : ${shelves}" class="mt-4">
+        <h2 th:text="${shelf.category()}">Lamps</h2>
+        <div class="row g-3">
+            <article class="col-md-4" th:each="product : ${shelf.products()}">
+                <div class="surface p-3 h-100">
+                    <h3><a th:href="@{/shop/products/{id}(id=${product.id()})}" th:text="${product.name()}">Desk lamp</a></h3>
+                    <p th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(product.price())}">120,000 rials</p>
+                    <p th:text="${product.inStock()} ? 'In stock' : 'Out of stock'">In stock</p>
+                    <a class="btn btn-outline-primary" th:href="${buyHref}">Sign in to buy</a>
+                </div>
+            </article>
+        </div>
+    </section>
+    <p th:if="${shelves.isEmpty() and !unavailable}">No active product matches this shelf.</p>
+</section>
 </html>
+

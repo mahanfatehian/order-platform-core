@@ -1,0 +1,31 @@
+package com.orderprocessing.storeservice.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.Instant;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "shop_window")
+public class ShopWindow {
+    public static final short SINGLETON_ID = 1;
+
+    @Id
+    @Column(name = "id", nullable = false, updatable = false)
+    private short id = SINGLETON_ID;
+
+    @Column(name = "display_name", nullable = false, length = 80)
+    private String displayName;
+
+    @Column(name = "notice", nullable = false, length = 400)
+    private String notice;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+}

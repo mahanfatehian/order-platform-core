@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Your shop</p>
+            <h1>Shop window</h1>
+            <p>The public shelf shows this name and notice. It does not claim a ranking and it does not open a second shop.</p>
+        </div>
+    </header>
+    <form class="surface p-3" method="post" th:action="@{/admin/shop-window}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label for="display-name">Name</label>
+        <input id="display-name" class="form-control" name="displayName" required maxlength="80" th:value="${window.displayName()}">
+        <label class="mt-3" for="notice">Notice</label>
+        <textarea id="notice" class="form-control" name="notice" maxlength="400" rows="4" th:text="${window.notice()}"></textarea>
+        <button class="btn btn-primary mt-3" type="submit">Save</button>
+    </form>
+</section>
+</html>

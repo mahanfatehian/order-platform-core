@@ -1,18 +1,84 @@
 package com.orderprocessing.webui.controller;
 
+import com.orderprocessing.webui.client.PublicStoreClient;
+import com.orderprocessing.webui.dto.PublicProductView;
+import com.orderprocessing.webui.dto.PublicShelfView;
+import com.orderprocessing.webui.dto.ShopWindowView;
+import com.orderprocessing.webui.service.SessionTokenService;
 import com.orderprocessing.webui.shop.PublicCatalog;
+import com.orderprocessing.webui.shop.ShopFront;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+import java.util.UUID;
 
 @Controller
 public class PublicShopController {
     private final PublicCatalog catalog = new PublicCatalog();
+    private final PublicStoreClient store;
+    private final SessionTokenService tokens;
+
+    public PublicShopController(PublicStoreClient store, SessionTokenService tokens) {
+        this.store = store;
+        this.tokens = tokens;
+    }
 
     @GetMapping("/shop")
-    public String shop() {
+    public String shop(@RequestParam(defaultValue = "") String q,
+                       @RequestParam(defaultValue = "") String category,
+                       @RequestParam(defaultValue = "false") boolean inStock,
+                       Model model) {
+        try {
+            PublicShelfView shelf = store.shelf(q, category, inStock);
+            model.addAttribute("window", ShopFront.windowOrDefault(shelf.window()));
+            model.addAttribute("categories", shelf.categories() == null ? List.of() : shelf.categories());
+            model.addAttribute("shelves", ShopFront.shelves(shelf));
+            model.addAttribute("truncated", shelf.truncated());
+            model.addAttribute("unavailable", false);
+        } catch (RestClientException exception) {
+            model.addAttribute("window", new ShopWindowView("Shop", ""));
+            model.addAttribute("categories", List.of());
+            model.addAttribute("shelves", List.of());
+            model.addAttribute("truncated", false);
+            model.addAttribute("unavailable", true);
+        }
+        model.addAttribute("q", q);
+        model.addAttribute("category", category);
+        model.addAttribute("inStock", inStock);
+        model.addAttribute("buyHref", ShopFront.buyHref());
         return "shop/index";
+    }
+
+    @GetMapping("/shop/products/{id}")
+    public String product(@PathVariable UUID id, Model model) {
+        PublicProductView product = store.product(id);
+        model.addAttribute("product", product);
+        model.addAttribute("buyHref", ShopFront.buyHref());
+        return "shop/product";
+    }
+
+    @GetMapping("/admin/shop-window")
+    public String editWindow(Model model) {
+        model.addAttribute("window", store.window());
+        return "admin/shop-window";
+    }
+
+    @PostMapping("/admin/shop-window")
+    public String saveWindow(@RequestParam String displayName, @RequestParam(defaultValue = "") String notice,
+                             RedirectAttributes redirect) {
+        String token = tokens.current().orElseThrow().accessToken();
+        store.replaceWindow(token, displayName, notice);
+        redirect.addFlashAttribute("success", "Shop window saved");
+        return "redirect:/shop";
     }
 
     @GetMapping(value = "/robots.txt", produces = MediaType.TEXT_PLAIN_VALUE)
@@ -36,3 +102,4 @@ public class PublicShopController {
         return "legal/contact";
     }
 }
+

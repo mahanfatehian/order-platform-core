@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow" th:text="${product.category()}">Lamps</p>
+            <h1 th:text="${product.name()}">Desk lamp</h1>
+        </div>
+    </header>
+    <div class="surface p-3">
+        <p th:text="${product.description()}">A lamp</p>
+        <p th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(product.price())}">120,000 rials</p>
+        <p th:text="${product.inStock()} ? (${product.availableQuantity()} + ' available') : 'Out of stock'">3 available</p>
+        <p>Sign in to buy. This page does not place an order and does not charge a wallet.</p>
+        <a class="btn btn-primary" th:href="${buyHref}">Sign in to buy</a>
+        <a class="btn btn-outline-secondary" th:href="@{/shop}">Back to the shelf</a>
+    </div>
+</section>
+</html>

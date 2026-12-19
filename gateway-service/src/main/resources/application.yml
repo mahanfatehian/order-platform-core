@@ -244,6 +244,7 @@ app:
         - /api/auth/login
         - /api/auth/refresh
         - /api/users/register
+        - /api/store/public/**
         - /actuator/health
         - /actuator/health/**
         - /actuator/prometheus
