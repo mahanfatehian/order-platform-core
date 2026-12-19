@@ -36,6 +36,11 @@ public class PublicStoreClient {
         return store.get().uri("/api/store/public/products/{id}", id).retrieve().body(PublicProductView.class);
     }
 
+    public byte[] picture(UUID productId, UUID pictureId) {
+        return store.get().uri("/api/store/public/products/{id}/pictures/{pictureId}", productId, pictureId)
+                .retrieve().body(byte[].class);
+    }
+
     public void replaceWindow(String token, String displayName, String notice) {
         store.put().uri("/api/store/admin/window")
                 .headers(headers -> headers.setBearerAuth(token))

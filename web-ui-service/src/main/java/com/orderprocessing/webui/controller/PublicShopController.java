@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -64,6 +65,12 @@ public class PublicShopController {
         model.addAttribute("product", product);
         model.addAttribute("buyHref", ShopFront.buyHref());
         return "shop/product";
+    }
+
+    @GetMapping("/shop/products/{id}/pictures/{pictureId}")
+    public ResponseEntity<byte[]> picture(@PathVariable UUID id, @PathVariable UUID pictureId) {
+        byte[] bytes = store.picture(id, pictureId);
+        return ResponseEntity.ok().body(bytes == null ? new byte[0] : bytes);
     }
 
     @GetMapping("/admin/shop-window")
