@@ -38,7 +38,7 @@ public final class ShopFront {
     }
 
     public static String buyHref() {
-        return "/login";
+        return ShopReturn.buyHref("/shop");
     }
 
     public record Shelf(String category, List<PublicProductView> products) {

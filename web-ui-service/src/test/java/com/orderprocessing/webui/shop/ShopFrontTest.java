@@ -31,7 +31,7 @@ class ShopFrontTest {
 
     @Test
     void buyingStaysBehindSignIn() {
-        assertThat(ShopFront.buyHref()).isEqualTo("/login");
+        assertThat(ShopFront.buyHref()).isEqualTo("/login?next=/shop");
     }
 
     private static PublicProductView product(String name, String category) {
