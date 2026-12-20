@@ -33,15 +33,18 @@ public class CheckoutController {
     private static final String REVIEWED_ADDRESS = CheckoutController.class.getName() + ".REVIEWED_ADDRESS";
     private final CartService cartService;
     private final AuthenticatedPlatformClient client;
+    private final com.orderprocessing.webui.client.PublicStoreClient shop;
     private final int taxRateBps;
 
     public CheckoutController(CartService cartService, AuthenticatedPlatformClient client,
+                              com.orderprocessing.webui.client.PublicStoreClient shop,
                               @Value("${shop.tax-rate-bps:0}") int taxRateBps) {
         if (taxRateBps < 0 || taxRateBps > CheckoutCharge.MAX_BPS) {
             throw new IllegalArgumentException("shop.tax-rate-bps must be between 0 and 10000");
         }
         this.cartService = cartService;
         this.client = client;
+        this.shop = shop;
         this.taxRateBps = taxRateBps;
     }
 
@@ -49,6 +52,10 @@ public class CheckoutController {
     public String review(HttpSession session, Model model, RedirectAttributes redirect) {
         Map<UUID, Integer> quantities = cartService.checkoutSnapshot(session);
         if (quantities.isEmpty()) { redirect.addFlashAttribute("warning", "Your cart is empty"); return "redirect:/app/cart"; }
+        if (!shopOpen()) {
+            redirect.addFlashAttribute("warning", "The shop is closed today. Nothing was charged.");
+            return "redirect:/shop";
+        }
         CartView quote = client.quote(quantities);
         List<AddressView> addresses = addresses();
         UUID selectedAddressId = selected(addresses);
@@ -88,6 +95,11 @@ public class CheckoutController {
         if (quantities.isEmpty()) {
             clearCheckoutAttempt(session);
             return "redirect:/app/cart";
+        }
+        if (!shopOpen()) {
+            clearCheckoutAttempt(session);
+            redirect.addFlashAttribute("warning", "The shop is closed today. Nothing was charged.");
+            return "redirect:/shop";
         }
         if (!(session.getAttribute(REVIEWED_CART) instanceof Map<?, ?> reviewed)
                 || !reviewed.equals(quantities)) {
@@ -176,5 +188,14 @@ public class CheckoutController {
         session.removeAttribute(KEY);
         session.removeAttribute(REVIEWED_CART);
         session.removeAttribute(REVIEWED_ADDRESS);
+    }
+
+    private boolean shopOpen() {
+        try {
+            com.orderprocessing.webui.dto.ShopWindowView window = shop.window();
+            return com.orderprocessing.webui.shop.ShopDay.openToday(window == null ? null : window.openDays());
+        } catch (org.springframework.web.client.RestClientException exception) {
+            return false;
+        }
     }
 }
