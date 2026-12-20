@@ -5,6 +5,7 @@ import com.orderprocessing.storeservice.dto.ProductDTO;
 import com.orderprocessing.storeservice.dto.PublicProductResponse;
 import com.orderprocessing.storeservice.dto.PublicShelfResponse;
 import com.orderprocessing.storeservice.exception.ResourceNotFoundException;
+import com.orderprocessing.storeservice.shop.PictureGate;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -42,7 +43,7 @@ public class PublicShelfService {
                 inStock,
                 PageRequest.of(safePage, PAGE_SIZE, Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by("id"))));
         List<PublicProductResponse> shown = listed.content().stream()
-                .filter(product -> product.isActive())
+                .filter(product -> PictureGate.onShelf(product.isActive(), product.getPictureId()))
                 .filter(product -> wanted.isEmpty() || wanted.equalsIgnoreCase(product.getCategory()))
                 .map(this::publish)
                 .sorted(Comparator.comparing(PublicProductResponse::name, String.CASE_INSENSITIVE_ORDER))
@@ -54,7 +55,7 @@ public class PublicShelfService {
     @Transactional(readOnly = true)
     public PublicProductResponse product(UUID id) {
         ProductDTO product = products.getCatalogProduct(id);
-        if (!product.isActive()) {
+        if (!PictureGate.onShelf(product.isActive(), product.getPictureId())) {
             throw new ResourceNotFoundException("Product not found");
         }
         return publish(product);

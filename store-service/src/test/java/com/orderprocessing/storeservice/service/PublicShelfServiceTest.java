@@ -64,6 +64,17 @@ class PublicShelfServiceTest {
     }
 
     @Test
+    void aProductWithoutAPictureIsNotOnThePublicShelf() {
+        ProductDTO bare = product("Bare lamp", true);
+        bare.setPictureId(null);
+        when(window.read()).thenReturn(new ShopWindowResponse("Shop", "", ""));
+        when(categories.list()).thenReturn(List.of());
+        when(products.getCatalog(anyString(), anyBoolean(), any()))
+                .thenReturn(new PageResponse<>(List.of(bare), 0, 48, 1, 1, true, true));
+        assertThat(shelf.shelf("", "", false).products()).isEmpty();
+    }
+
+    @Test
     void anUnknownProductIsNotPublic() {
         when(products.getCatalogProduct(any())).thenThrow(new ResourceNotFoundException("Product not found"));
         assertThatThrownBy(() -> shelf.product(UUID.randomUUID()))
@@ -83,6 +94,7 @@ class PublicShelfServiceTest {
         product.setCategory(category);
         product.setActive(active);
         product.setAvailableQuantity(3);
+        product.setPictureId(UUID.randomUUID());
         return product;
     }
 
