@@ -47,13 +47,20 @@ public class PublicStoreClient {
     }
 
     public void replaceWindow(String token, String displayName, String notice, String supportEmail) {
+        replaceWindow(token, displayName, notice, supportEmail, null, null);
+    }
+
+    public void replaceWindow(String token, String displayName, String notice, String supportEmail,
+                              String openDays, Integer returnDays) {
         store.put().uri("/api/store/admin/window")
                 .headers(headers -> headers.setBearerAuth(token))
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .body(java.util.Map.of(
                         "displayName", displayName,
                         "notice", notice == null ? "" : notice,
-                        "supportEmail", supportEmail == null ? "" : supportEmail))
+                        "supportEmail", supportEmail == null ? "" : supportEmail,
+                        "openDays", openDays == null ? "MON,TUE,WED,THU,FRI,SAT,SUN" : openDays,
+                        "returnDays", returnDays == null ? 30 : returnDays))
                 .retrieve().toBodilessEntity();
     }
 }
