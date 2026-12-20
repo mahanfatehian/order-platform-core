@@ -43,6 +43,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 37 | [[Operator readiness]] | An administrator reads the gap counts together. The page does not move money and does not claim a launch. |
 | 38 | [[Operator desks]] | The sidebar and the desk map list the reads. Opening the map does not move money, receive stock, or ship. |
 | 39 | [[Public shelf]] | The public shop shows active products and the merchant notice. Buying still requires a sign-in. A ranking claim is refused. |
+| 40 | [[Shop hours]] | A shop names the days it takes orders and how many days a return stays open. A closed day does not charge. A product with no picture stays off the public shelf. |
 
 ## Already written inside the money track
 
