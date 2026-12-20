@@ -58,6 +58,10 @@ public class PublicShopController {
         model.addAttribute("inStock", inStock);
         model.addAttribute("page", Math.max(0, page));
         model.addAttribute("buyHref", ShopFront.buyHref());
+        ShopWindowView shown = (ShopWindowView) model.getAttribute("window");
+        model.addAttribute("shopOpen", com.orderprocessing.webui.shop.ShopDay.openToday(
+                shown == null ? null : shown.openDays()));
+        model.addAttribute("returnDays", shown == null ? 30 : shown.returnDays());
         return "shop/index";
     }
 
@@ -84,9 +88,11 @@ public class PublicShopController {
     @PostMapping("/admin/shop-window")
     public String saveWindow(@RequestParam String displayName, @RequestParam(defaultValue = "") String notice,
                              @RequestParam(defaultValue = "") String supportEmail,
+                             @RequestParam(defaultValue = "MON,TUE,WED,THU,FRI,SAT,SUN") String openDays,
+                             @RequestParam(defaultValue = "30") int returnDays,
                              RedirectAttributes redirect) {
         String token = tokens.current().orElseThrow().accessToken();
-        store.replaceWindow(token, displayName, notice, supportEmail);
+        store.replaceWindow(token, displayName, notice, supportEmail, openDays, returnDays);
         redirect.addFlashAttribute("success", "Shop window saved");
         return "redirect:/shop";
     }

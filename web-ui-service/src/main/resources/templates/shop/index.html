@@ -9,6 +9,8 @@
             <p th:if="${unavailable}">The shelf could not be read. Nothing was invented in its place.</p>
             <p th:if="${!#strings.isEmpty(window.supportEmail())}">Support: <span th:text="${window.supportEmail()}">shop@example.com</span></p>
             <p>Prices are rials. Sign in to buy. There is no guest checkout.</p>
+            <p th:if="${!shopOpen}">Closed today. A sign-in does not place an order.</p>
+            <p th:text="'Returns: ' + ${returnDays} + ' days after delivery. Zero means no return.'">Returns: 30 days after delivery.</p>
         </div>
     </header>
     <form class="filter-bar surface" method="get" th:action="@{/shop}">
