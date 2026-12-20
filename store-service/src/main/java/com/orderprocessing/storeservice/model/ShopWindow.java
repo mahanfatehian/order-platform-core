@@ -29,6 +29,12 @@ public class ShopWindow {
     @Column(name = "support_email", nullable = false, length = 120)
     private String supportEmail = "";
 
+    @Column(name = "open_days", nullable = false, length = 40)
+    private String openDays = com.orderprocessing.storeservice.shop.ShopHours.EVERY_DAY;
+
+    @Column(name = "return_days", nullable = false)
+    private int returnDays = com.orderprocessing.storeservice.shop.ReturnDays.DEFAULT;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 }
