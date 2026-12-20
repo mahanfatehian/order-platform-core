@@ -6,6 +6,8 @@ import com.orderprocessing.storeservice.exception.RankingClaimException;
 import com.orderprocessing.storeservice.model.ShopWindow;
 import com.orderprocessing.storeservice.repository.ShopWindowRepository;
 import com.orderprocessing.storeservice.shop.RankingClaim;
+import com.orderprocessing.storeservice.shop.ReturnDays;
+import com.orderprocessing.storeservice.shop.ShopHours;
 import com.orderprocessing.storeservice.shop.SupportEmail;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +34,10 @@ public class ShopWindowService {
         String name = request.displayName().trim();
         String notice = request.notice() == null ? "" : request.notice().trim();
         String email = SupportEmail.clean(request.supportEmail());
-        if (RankingClaim.claimsRanking(name) || RankingClaim.claimsRanking(notice) || RankingClaim.claimsRanking(email)) {
+        String days = ShopHours.clean(request.openDays());
+        int returnDays = ReturnDays.clean(request.returnDays());
+        if (RankingClaim.claimsRanking(name) || RankingClaim.claimsRanking(notice) || RankingClaim.claimsRanking(email)
+                || RankingClaim.claimsRanking(days)) {
             throw new RankingClaimException();
         }
         ShopWindow window = windows.findById(ShopWindow.SINGLETON_ID).orElseGet(ShopWindow::new);
@@ -40,12 +45,16 @@ public class ShopWindowService {
         window.setDisplayName(name);
         window.setNotice(notice);
         window.setSupportEmail(email);
+        window.setOpenDays(days);
+        window.setReturnDays(returnDays);
         window.setUpdatedAt(Instant.now());
         return toResponse(windows.save(window));
     }
 
     private ShopWindowResponse toResponse(ShopWindow window) {
         return new ShopWindowResponse(window.getDisplayName(), window.getNotice(),
-                window.getSupportEmail() == null ? "" : window.getSupportEmail());
+                window.getSupportEmail() == null ? "" : window.getSupportEmail(),
+                window.getOpenDays() == null ? ShopHours.EVERY_DAY : window.getOpenDays(),
+                window.getReturnDays());
     }
 }
