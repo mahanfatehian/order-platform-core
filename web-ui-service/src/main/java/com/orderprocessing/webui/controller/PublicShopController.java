@@ -62,6 +62,11 @@ public class PublicShopController {
         model.addAttribute("shopOpen", com.orderprocessing.webui.shop.ShopDay.openToday(
                 shown == null ? null : shown.openDays()));
         model.addAttribute("returnDays", shown == null ? 30 : shown.returnDays());
+        model.addAttribute("promiseLines", com.orderprocessing.webui.shop.PromiseCopy.lines(
+                shown == null ? null : shown.openDays(),
+                shown == null ? 30 : shown.returnDays(),
+                true,
+                java.time.LocalDate.now(com.orderprocessing.webui.shop.ShopDay.TEHRAN)));
         return "shop/index";
     }
 
