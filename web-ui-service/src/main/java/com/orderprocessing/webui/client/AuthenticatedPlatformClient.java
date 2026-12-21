@@ -38,7 +38,10 @@ public class AuthenticatedPlatformClient {
     public ProductView product(UUID id) { return get(token -> client.product(token, id)); }
     public CartView quote(Map<UUID, Integer> quantities) { return get(token -> client.quote(token, quantities)); }
     public OrderView createOrder(Map<UUID, Integer> quantities, UUID addressId, String key) {
-        return mutate(token -> client.createOrder(token, quantities, addressId, key));
+        return createOrder(quantities, addressId, key, null);
+    }
+    public OrderView createOrder(Map<UUID, Integer> quantities, UUID addressId, String key, Integer returnDays) {
+        return mutate(token -> client.createOrder(token, quantities, addressId, key, returnDays));
     }
     public List<AddressView> addresses() { return get(client::addresses); }
     public AddressView address(UUID id) { return get(token -> client.address(token, id)); }
