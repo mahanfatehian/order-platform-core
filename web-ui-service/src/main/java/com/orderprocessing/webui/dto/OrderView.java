@@ -28,10 +28,23 @@ public record OrderView(
         String shipPhone,
         String shipCountry,
         Integer taxRateBps,
-        Long taxAmountMinor
+        Long taxAmountMinor,
+        Integer returnDaysSnapshot,
+        Instant deliveredAt
 ) {
     public OrderView {
         items = items == null ? List.of() : List.copyOf(items);
+    }
+    public OrderView(UUID id, UUID userId, String status, BigDecimal totalAmount, String failureReason,
+                     List<OrderItemView> items, Instant createdAt, Instant updatedAt, boolean cancellable,
+                     String trackingReference, UUID walletHoldId, Long walletAmountMinor, String walletTender,
+                     String shipRecipient, String shipLine1, String shipLine2, String shipCity, String shipRegion,
+                     String shipPostalCode, String shipPhone, String shipCountry, Integer taxRateBps,
+                     Long taxAmountMinor) {
+        this(id, userId, status, totalAmount, failureReason, items, createdAt, updatedAt, cancellable,
+                trackingReference, walletHoldId, walletAmountMinor, walletTender, shipRecipient, shipLine1,
+                shipLine2, shipCity, shipRegion, shipPostalCode, shipPhone, shipCountry, taxRateBps,
+                taxAmountMinor, null, null);
     }
     public OrderView(UUID id, UUID userId, String status, BigDecimal totalAmount, String failureReason,
                      List<OrderItemView> items, Instant createdAt, Instant updatedAt, boolean cancellable,
