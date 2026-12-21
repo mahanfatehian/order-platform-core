@@ -125,7 +125,7 @@ public class CheckoutController {
         }
         OrderView order;
         try {
-            order = client.createOrder(quantities, addressId, idempotencyKey);
+            order = client.createOrder(quantities, addressId, idempotencyKey, copiedReturnDays());
         } catch (BackendClientException exception) {
             if ("INSUFFICIENT_FUNDS".equals(exception.getCode()) || "WALLET_NOT_FOUND".equals(exception.getCode())) {
                 redirect.addFlashAttribute("warning",
@@ -196,6 +196,15 @@ public class CheckoutController {
             return com.orderprocessing.webui.shop.ShopDay.openToday(window == null ? null : window.openDays());
         } catch (org.springframework.web.client.RestClientException exception) {
             return false;
+        }
+    }
+
+    private Integer copiedReturnDays() {
+        try {
+            com.orderprocessing.webui.dto.ShopWindowView window = shop.window();
+            return window == null ? 30 : window.returnDays();
+        } catch (org.springframework.web.client.RestClientException exception) {
+            return 30;
         }
     }
 }
