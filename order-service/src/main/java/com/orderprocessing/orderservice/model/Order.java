@@ -78,6 +78,12 @@ public class Order {
     @Column(name = "tax_amount_minor", nullable = false)
     private Long taxAmountMinor = 0L;
 
+    @Column(name = "return_days_snapshot", nullable = false)
+    private Integer returnDaysSnapshot = 30;
+
+    @Column(name = "delivered_at")
+    private Instant deliveredAt;
+
     @Column(name = "idempotency_key", length = 100)
     private String idempotencyKey;
 
