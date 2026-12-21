@@ -8,6 +8,7 @@ import com.orderprocessing.webui.exception.BackendClientException;
 import com.orderprocessing.webui.shop.CustomerInvoice;
 import com.orderprocessing.webui.shop.CustomerReturn;
 import com.orderprocessing.webui.shop.FulfillmentChecklist;
+import com.orderprocessing.webui.shop.ReturnOffer;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -81,6 +82,8 @@ public class OrderPageController {
         model.addAttribute("openSteps", FulfillmentChecklist.openSteps(order));
         model.addAttribute("history", client.orderHistory(id));
         model.addAttribute("returnStatus", recordedReturn(id));
+        model.addAttribute("returnOffer", ReturnOffer.sentence(
+                order.returnDaysSnapshot(), order.deliveredAt(), java.time.Instant.now()));
         model.addAttribute("statusEndpoint", "/app/orders/" + id + "/status");
         model.addAttribute("cancelEndpoint", "/app/orders/" + id + "/cancel");
     }
