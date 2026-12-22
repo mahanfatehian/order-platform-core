@@ -35,6 +35,12 @@ public class ShopWindow {
     @Column(name = "return_days", nullable = false)
     private int returnDays = com.orderprocessing.storeservice.shop.ReturnDays.DEFAULT;
 
+    @Column(name = "min_order_rials", nullable = false)
+    private long minOrderRials;
+
+    @Column(name = "max_units", nullable = false)
+    private int maxUnits;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 }
