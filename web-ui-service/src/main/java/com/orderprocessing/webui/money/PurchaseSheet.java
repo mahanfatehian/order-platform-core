@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.orderprocessing.webui.shop.OrderFloor;
+import com.orderprocessing.webui.shop.UnitCap;
+
 /**
  * The sheet a customer reads before checkout. It does not place an order and it does not charge a wallet.
  * A browser total is ignored. The charged rials come from the quoted goods and the tax rate.
@@ -22,6 +25,11 @@ public final class PurchaseSheet {
     }
 
     public static Sheet quote(List<Line> lines, int rateBps, Long available, boolean shopOpen, long browserRials) {
+        return quote(lines, rateBps, available, shopOpen, browserRials, 0, 0);
+    }
+
+    public static Sheet quote(List<Line> lines, int rateBps, Long available, boolean shopOpen, long browserRials,
+                              long minOrderRials, int maxUnits) {
         if (!shopOpen) {
             return refused(rateBps, "The shop is closed today. Nothing was charged.");
         }
@@ -34,9 +42,15 @@ public final class PurchaseSheet {
             if (problem != null) {
                 return refused(rateBps, problem);
             }
+            if (UnitCap.over(line.quantity(), maxUnits)) {
+                return refused(rateBps, line.name() + " is over the shop line cap. Nothing was charged.");
+            }
             goods = goods.add(line.unitPrice().multiply(BigDecimal.valueOf(line.quantity())));
         }
         CheckoutCharge charge = CheckoutCharge.quote(goods, rateBps);
+        if (OrderFloor.below(charge.goodsMinor(), minOrderRials)) {
+            return refused(rateBps, "This order is below the shop minimum. Nothing was charged.");
+        }
         String money = charge.refusal(available);
         long shortfall = CheckoutShortfall.rials(charge.chargedMinor(), available);
         return new Sheet(charge.goodsMinor(), charge.rateBps(), charge.taxMinor(), charge.chargedMinor(),
