@@ -5,6 +5,8 @@ import com.orderprocessing.storeservice.dto.ShopWindowResponse;
 import com.orderprocessing.storeservice.exception.RankingClaimException;
 import com.orderprocessing.storeservice.model.ShopWindow;
 import com.orderprocessing.storeservice.repository.ShopWindowRepository;
+import com.orderprocessing.storeservice.shop.LineCap;
+import com.orderprocessing.storeservice.shop.OrderMinimum;
 import com.orderprocessing.storeservice.shop.RankingClaim;
 import com.orderprocessing.storeservice.shop.ReturnDays;
 import com.orderprocessing.storeservice.shop.ShopHours;
@@ -47,6 +49,10 @@ public class ShopWindowService {
         window.setSupportEmail(email);
         window.setOpenDays(days);
         window.setReturnDays(returnDays);
+        window.setMinOrderRials(request.minOrderRials() == null
+                ? window.getMinOrderRials() : OrderMinimum.clean(request.minOrderRials()));
+        window.setMaxUnits(request.maxUnits() == null
+                ? window.getMaxUnits() : LineCap.clean(request.maxUnits()));
         window.setUpdatedAt(Instant.now());
         return toResponse(windows.save(window));
     }
@@ -55,6 +61,6 @@ public class ShopWindowService {
         return new ShopWindowResponse(window.getDisplayName(), window.getNotice(),
                 window.getSupportEmail() == null ? "" : window.getSupportEmail(),
                 window.getOpenDays() == null ? ShopHours.EVERY_DAY : window.getOpenDays(),
-                window.getReturnDays());
+                window.getReturnDays(), window.getMinOrderRials(), window.getMaxUnits());
     }
 }
