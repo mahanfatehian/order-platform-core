@@ -4,6 +4,7 @@ import com.orderprocessing.webui.client.AuthenticatedPlatformClient;
 import com.orderprocessing.webui.dto.AddressView;
 import com.orderprocessing.webui.dto.CartView;
 import com.orderprocessing.webui.dto.OrderView;
+import com.orderprocessing.webui.dto.ShopWindowView;
 import com.orderprocessing.webui.dto.WalletBalanceView;
 import com.orderprocessing.webui.money.CheckoutCharge;
 import com.orderprocessing.webui.money.CheckoutReview;
@@ -123,6 +124,15 @@ public class CheckoutController {
             redirect.addFlashAttribute("warning", "Wallet balance is not enough for this order. Your cart was kept.");
             return "redirect:/app/cart";
         }
+        ShopWindowView rules = shopRules();
+        if (rules != null && com.orderprocessing.webui.shop.OrderFloor.below(charge.goodsMinor(), rules.minOrderRials())) {
+            redirect.addFlashAttribute("warning", "This order is below the shop minimum. Nothing was charged.");
+            return "redirect:/app/cart";
+        }
+        if (rules != null && quantities.values().stream().anyMatch(qty -> com.orderprocessing.webui.shop.UnitCap.over(qty, rules.maxUnits()))) {
+            redirect.addFlashAttribute("warning", "A line is over the shop quantity cap. Nothing was charged.");
+            return "redirect:/app/cart";
+        }
         OrderView order;
         try {
             order = client.createOrder(quantities, addressId, idempotencyKey, copiedReturnDays());
@@ -200,11 +210,15 @@ public class CheckoutController {
     }
 
     private Integer copiedReturnDays() {
+        ShopWindowView window = shopRules();
+        return window == null ? 30 : window.returnDays();
+    }
+
+    private ShopWindowView shopRules() {
         try {
-            com.orderprocessing.webui.dto.ShopWindowView window = shop.window();
-            return window == null ? 30 : window.returnDays();
+            return shop.window();
         } catch (org.springframework.web.client.RestClientException exception) {
-            return 30;
+            return null;
         }
     }
 }
