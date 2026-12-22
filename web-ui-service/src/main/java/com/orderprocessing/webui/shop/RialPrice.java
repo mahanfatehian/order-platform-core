@@ -9,6 +9,10 @@ public final class RialPrice {
     private RialPrice() {
     }
 
+    public static String format(long rials) {
+        return format(java.math.BigDecimal.valueOf(rials));
+    }
+
     public static String format(BigDecimal price) {
         if (price == null) {
             return "0 rials";
