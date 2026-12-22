@@ -19,9 +19,9 @@
                     <tbody>
                     <tr th:each="item : ${cart.items()}">
                         <td data-label="Product" th:text="${item.name()}">Product</td>
-                        <td data-label="Unit price" class="money" th:text="|$${#numbers.formatDecimal(item.unitPrice(),1,2)}|">$0</td>
+                        <td data-label="Unit price" class="money" th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(item.unitPrice())}">120,000 rials</td>
                         <td data-label="Quantity" th:text="${item.requestedQuantity()}">1</td>
-                        <td data-label="Subtotal" class="money" th:text="|$${#numbers.formatDecimal(item.subtotal(),1,2)}|">$0</td>
+                        <td data-label="Subtotal" class="money" th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(item.subtotal())}">120,000 rials</td>
                     </tr>
                     </tbody>
                 </table>
