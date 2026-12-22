@@ -50,6 +50,22 @@ class PurchaseSheetTest {
     }
 
     @Test
+    void aCartUnderTheShopMinimumIsNotCharged() {
+        PurchaseSheet.Sheet sheet = PurchaseSheet.quote(List.of(line("Lamp", "10.00", 1, 5, true, true)),
+                0, 50_000L, true, 1L, 20_000L, 0);
+        assertThat(sheet.mayPlace()).isFalse();
+        assertThat(sheet.chargedMinor()).isZero();
+        assertThat(sheet.refusal()).contains("minimum");
+    }
+
+    @Test
+    void aLineOverTheShopCapIsNotCharged() {
+        PurchaseSheet.Sheet sheet = PurchaseSheet.quote(List.of(line("Lamp", "10.00", 6, 10, true, true)),
+                0, 50_000L, true, 0L, 0L, 5);
+        assertThat(sheet.refusal()).contains("line cap");
+    }
+
+    @Test
     void moreUnitsThanAvailableAreRefused() {
         PurchaseSheet.Sheet sheet = PurchaseSheet.quote(List.of(line("Lamp", "10.00", 4, 1, true, true)),
                 0, 50_000L, true, 0L);
