@@ -8,9 +8,15 @@ public record ShopWindowRequest(
         @Size(max = 400) String notice,
         @Size(max = 120) String supportEmail,
         @Size(max = 40) String openDays,
-        Integer returnDays
+        Integer returnDays,
+        Long minOrderRials,
+        Integer maxUnits
 ) {
     public ShopWindowRequest(String displayName, String notice, String supportEmail) {
-        this(displayName, notice, supportEmail, null, null);
+        this(displayName, notice, supportEmail, null, null, null, null);
+    }
+
+    public ShopWindowRequest(String displayName, String notice, String supportEmail, String openDays, Integer returnDays) {
+        this(displayName, notice, supportEmail, openDays, returnDays, null, null);
     }
 }
