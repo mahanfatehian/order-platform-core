@@ -16,4 +16,9 @@ class RialPriceTest {
     void aMissingPriceIsNotInventedAsASale() {
         assertThat(RialPrice.format(null)).isEqualTo("0 rials");
     }
+
+    @Test
+    void aMinorAmountIsStillRials() {
+        assertThat(RialPrice.format(22000L)).isEqualTo("22,000 rials");
+    }
 }
