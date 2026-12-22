@@ -95,9 +95,11 @@ public class PublicShopController {
                              @RequestParam(defaultValue = "") String supportEmail,
                              @RequestParam(defaultValue = "MON,TUE,WED,THU,FRI,SAT,SUN") String openDays,
                              @RequestParam(defaultValue = "30") int returnDays,
+                             @RequestParam(defaultValue = "0") long minOrderRials,
+                             @RequestParam(defaultValue = "0") int maxUnits,
                              RedirectAttributes redirect) {
         String token = tokens.current().orElseThrow().accessToken();
-        store.replaceWindow(token, displayName, notice, supportEmail, openDays, returnDays);
+        store.replaceWindow(token, displayName, notice, supportEmail, openDays, returnDays, minOrderRials, maxUnits);
         redirect.addFlashAttribute("success", "Shop window saved");
         return "redirect:/shop";
     }
