@@ -45,6 +45,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 39 | [[Public shelf]] | The public shop shows active products and the merchant notice. Buying still requires a sign-in. A ranking claim is refused. |
 | 40 | [[Shop hours]] | A shop names the days it takes orders and how many days a return stays open. A closed day does not charge. A product with no picture stays off the public shelf. |
 | 41 | [[Return snapshot]] | Checkout copies the return window onto the order. A later shop edit does not rewrite it. Delivery records the time once. A closed window does not refund. |
+| 42 | [[Order rules]] | A shop may set a minimum goods amount and a maximum units-per-line. Zero turns the rule off. A short cart or an over-cap line is not charged. Customer prices are shown in rials. |
 
 ## Already written inside the money track
 
