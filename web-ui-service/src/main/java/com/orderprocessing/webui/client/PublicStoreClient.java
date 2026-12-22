@@ -52,15 +52,27 @@ public class PublicStoreClient {
 
     public void replaceWindow(String token, String displayName, String notice, String supportEmail,
                               String openDays, Integer returnDays) {
+        replaceWindow(token, displayName, notice, supportEmail, openDays, returnDays, null, null);
+    }
+
+    public void replaceWindow(String token, String displayName, String notice, String supportEmail,
+                              String openDays, Integer returnDays, Long minOrderRials, Integer maxUnits) {
+        java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("displayName", displayName);
+        body.put("notice", notice == null ? "" : notice);
+        body.put("supportEmail", supportEmail == null ? "" : supportEmail);
+        body.put("openDays", openDays == null ? "MON,TUE,WED,THU,FRI,SAT,SUN" : openDays);
+        body.put("returnDays", returnDays == null ? 30 : returnDays);
+        if (minOrderRials != null) {
+            body.put("minOrderRials", minOrderRials);
+        }
+        if (maxUnits != null) {
+            body.put("maxUnits", maxUnits);
+        }
         store.put().uri("/api/store/admin/window")
                 .headers(headers -> headers.setBearerAuth(token))
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                .body(java.util.Map.of(
-                        "displayName", displayName,
-                        "notice", notice == null ? "" : notice,
-                        "supportEmail", supportEmail == null ? "" : supportEmail,
-                        "openDays", openDays == null ? "MON,TUE,WED,THU,FRI,SAT,SUN" : openDays,
-                        "returnDays", returnDays == null ? 30 : returnDays))
+                .body(body)
                 .retrieve().toBodilessEntity();
     }
 }
