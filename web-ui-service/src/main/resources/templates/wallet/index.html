@@ -28,7 +28,7 @@
             <tbody>
             <tr th:each="hold : ${desk.holds()}">
                 <td th:text="${hold.createdAt()}">time</td>
-                <td th:text="${hold.amount()}">0</td>
+                <td th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(hold.amount())}">0 rials</td>
                 <td th:text="${hold.currency()}">IRR</td>
                 <td class="mono" th:text="${hold.orderId()}">order</td>
                 <td th:text="${hold.label()}">Unavailable, not spent</td>
