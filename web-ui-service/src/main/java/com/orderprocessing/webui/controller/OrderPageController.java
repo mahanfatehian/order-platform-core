@@ -5,10 +5,14 @@ import com.orderprocessing.webui.dto.OrderView;
 import com.orderprocessing.webui.dto.PageResponse;
 import com.orderprocessing.webui.dto.PaginationLinks;
 import com.orderprocessing.webui.exception.BackendClientException;
+import com.orderprocessing.webui.shop.BuyAgain;
+import com.orderprocessing.webui.shop.BuyAgainNotice;
 import com.orderprocessing.webui.shop.CustomerInvoice;
 import com.orderprocessing.webui.shop.CustomerReturn;
 import com.orderprocessing.webui.shop.FulfillmentChecklist;
+import com.orderprocessing.webui.shop.RepeatCart;
 import com.orderprocessing.webui.shop.ReturnOffer;
+import com.orderprocessing.webui.service.CartService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +24,11 @@ import java.util.UUID;
 @RequestMapping("/app/orders")
 public class OrderPageController {
     private final AuthenticatedPlatformClient client;
-    public OrderPageController(AuthenticatedPlatformClient client) { this.client = client; }
+    private final CartService cart;
+    public OrderPageController(AuthenticatedPlatformClient client, CartService cart) {
+        this.client = client;
+        this.cart = cart;
+    }
 
     @GetMapping
     public String orders(@RequestParam(defaultValue = "0") int page,
@@ -74,6 +82,29 @@ public class OrderPageController {
             redirect.addFlashAttribute("warning", "This order cannot be returned.");
         }
         return "redirect:/app/orders/" + id;
+    }
+
+    @PostMapping("/{id}/again")
+    public String buyAgain(@PathVariable UUID id, jakarta.servlet.http.HttpSession session, RedirectAttributes redirect) {
+        OrderView order = client.order(id);
+        java.util.List<com.orderprocessing.webui.dto.ProductView> products = new java.util.ArrayList<>();
+        for (com.orderprocessing.webui.dto.OrderItemView item : order.items()) {
+            try {
+                products.add(client.product(item.productId()));
+            } catch (BackendClientException exception) {
+                if (exception.getStatus().value() != 404) {
+                    throw exception;
+                }
+            }
+        }
+        var picks = BuyAgain.picks(order.items(), products, 0);
+        RepeatCart.quantities(picks).forEach((productId, quantity) -> cart.put(session, productId, quantity));
+        if (BuyAgainNotice.added(picks)) {
+            redirect.addFlashAttribute("success", BuyAgainNotice.of(picks));
+        } else {
+            redirect.addFlashAttribute("warning", BuyAgainNotice.of(picks));
+        }
+        return "redirect:/app/cart";
     }
 
     private void populateStatusModel(UUID id, Model model) {
