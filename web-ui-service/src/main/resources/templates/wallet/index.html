@@ -11,7 +11,7 @@
     <div class="metric-grid" th:if="${balance != null}">
         <article class="metric">
             <span class="metric__label">Available</span>
-            <strong id="wallet-available" class="metric__value" th:text="${balance.available()}">0</strong>
+            <strong id="wallet-available" class="metric__value" th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(balance.available())}">0 rials</strong>
             <span class="metric__note" th:text="${balance.currency()}">IRR</span>
         </article>
         <article class="metric metric--warning">
@@ -40,13 +40,12 @@
     <p th:if="${balance == null}" id="wallet-missing">This account has no wallet yet. An administrator funds it. Checkout cannot spend a balance that does not exist.</p>
     <section class="surface table-responsive">
         <table class="table data-table">
-            <thead><tr><th>When</th><th>Type</th><th>Amount</th><th>Reason</th></tr></thead>
+            <thead><tr><th>Type</th><th>Amount</th><th>What it means</th></tr></thead>
             <tbody>
-            <tr th:each="entry : ${entries}">
-                <td th:text="${entry.createdAt()}">time</td>
-                <td th:text="${entry.type()}">CREDIT</td>
-                <td th:text="${entry.amount()}">0</td>
-                <td th:text="${entry.reason()}">reason</td>
+            <tr th:each="line : ${lines}">
+                <td th:text="${line.type()}">CREDIT</td>
+                <td th:text="${line.amount()}">0 rials</td>
+                <td th:text="${line.sentence()}">Credited. This page did not add it.</td>
             </tr>
             </tbody>
         </table>

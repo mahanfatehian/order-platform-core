@@ -28,6 +28,7 @@ public class WalletPageController {
         List<OpenHoldView> holds = balance == null ? List.of() : client.myOpenHolds();
         model.addAttribute("balance", balance);
         model.addAttribute("entries", entries);
+        model.addAttribute("lines", com.orderprocessing.webui.money.LedgerPage.lines(entries));
         model.addAttribute("desk", balance == null ? null : WalletDesk.of(balance, holds));
         return "wallet/index";
     }
