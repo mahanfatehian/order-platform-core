@@ -126,6 +126,11 @@ public class PlatformClient {
                 .body(body).retrieve().body(OrderView.class);
     }
 
+    public CheckoutSheetView saveCheckoutSheet(String token, java.util.Map<String, Object> body) {
+        return orders.post().uri("/api/orders/me/checkout-sheets").headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(CheckoutSheetView.class);
+    }
+
     public List<AddressView> addresses(String token) {
         List<AddressView> body = users.get().uri("/api/users/me/addresses")
                 .headers(headers -> bearer(headers, token)).retrieve()
