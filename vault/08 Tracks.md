@@ -47,6 +47,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 41 | [[Return snapshot]] | Checkout copies the return window onto the order. A later shop edit does not rewrite it. Delivery records the time once. A closed window does not refund. |
 | 42 | [[Order rules]] | A shop may set a minimum goods amount and a maximum units-per-line. Zero turns the rule off. A short cart or an over-cap line is not charged. Customer prices are shown in rials. |
 | 43 | [[Buy again]] | A past order can return pictured, in-stock lines to the cart. A missing picture is skipped. Nothing is charged. The wallet page names each entry and does not post one. |
+| 44 | [[Checkout sheet]] | Checkout stores the rial sheet the shopper was shown. A short wallet, a closed day, a bare product, or a short cart cannot be placed. Saving the sheet does not charge. The order page prints a receipt that does not change the order. |
 
 ## Already written inside the money track
 
