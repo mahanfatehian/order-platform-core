@@ -79,6 +79,7 @@ public class CheckoutController {
         model.addAttribute("walletShort", review.shortBalance());
         model.addAttribute("shortfall", CheckoutShortfall.rials(
                 review.charge().chargedMinor(), balance == null ? null : balance.available()));
+        model.addAttribute("sheet", checkoutSheet(quote, balance));
         return "checkout/review";
     }
 
@@ -198,6 +199,36 @@ public class CheckoutController {
         session.removeAttribute(KEY);
         session.removeAttribute(REVIEWED_CART);
         session.removeAttribute(REVIEWED_ADDRESS);
+    }
+
+    private com.orderprocessing.webui.dto.CheckoutSheetView checkoutSheet(CartView quote, WalletBalanceView balance) {
+        try {
+            ShopWindowView rules = shopRules();
+            java.util.ArrayList<java.util.Map<String, Object>> lines = new java.util.ArrayList<>();
+            for (com.orderprocessing.webui.dto.QuoteItemView item : quote.items()) {
+                com.orderprocessing.webui.dto.ProductView product = client.product(item.productId());
+                java.util.Map<String, Object> line = new LinkedHashMap<>();
+                line.put("productId", item.productId());
+                line.put("name", item.name());
+                line.put("unitRials", item.unitPrice().longValue());
+                line.put("quantity", item.requestedQuantity());
+                line.put("available", item.availableQuantity());
+                line.put("active", item.active());
+                line.put("pictured", product.pictureId() != null);
+                lines.add(line);
+            }
+            java.util.Map<String, Object> body = new LinkedHashMap<>();
+            body.put("lines", lines);
+            body.put("rateBps", taxRateBps);
+            body.put("availableRials", balance == null ? null : balance.available());
+            body.put("shopOpen", true);
+            body.put("minimumRials", rules == null ? 0L : rules.minOrderRials());
+            body.put("maxUnits", rules == null ? 0 : rules.maxUnits());
+            body.put("browserRials", 0L);
+            return client.saveCheckoutSheet(body);
+        } catch (RuntimeException exception) {
+            return null;
+        }
     }
 
     private boolean shopOpen() {

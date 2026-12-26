@@ -11,6 +11,7 @@
         <span>Availability changed. Return to your cart and correct the highlighted quantities before ordering.</span>
     </div>
 
+    <pre id="checkout-sheet" th:if="${sheet != null}" th:text="${sheet.text()}">Checkout sheet</pre>
     <div class="row g-3">
         <div class="col-xl-8">
             <section class="surface table-responsive" aria-label="Checkout items">
