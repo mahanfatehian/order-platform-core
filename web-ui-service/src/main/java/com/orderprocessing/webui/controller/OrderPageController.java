@@ -110,6 +110,7 @@ public class OrderPageController {
     private void populateStatusModel(UUID id, Model model) {
         OrderView order = client.order(id);
         model.addAttribute("order", order);
+        model.addAttribute("receipt", com.orderprocessing.webui.shop.CustomerReceipt.of(order));
         model.addAttribute("openSteps", FulfillmentChecklist.openSteps(order));
         model.addAttribute("history", client.orderHistory(id));
         model.addAttribute("returnStatus", recordedReturn(id));
