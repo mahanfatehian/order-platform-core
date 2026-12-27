@@ -52,6 +52,8 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 46 | [[Closure dates]] | An administrator records a date the shop takes no orders. That date does not charge, even on an open weekday. Reading the list does not charge. |
 | 47 | [[Price journal]] | An administrator reads price changes newest first. The same price writes nothing. Reading does not change the price. An order is not rewritten. |
 | 48 | [[Shop questions]] | A customer leaves a question once per client token. An administrator replies once. The reply does not change the order or the wallet. |
+| 49 | [[Saved shelf]] | A customer saves a pictured active product without charging. Saving does not add it to the cart. Reading does not save inventory. |
+| 50 | [[Checkout sheet desk]] | An administrator reads saved checkout sheets newest first. Reading does not place an order and does not charge. |
 
 ## Already written inside the money track
 
