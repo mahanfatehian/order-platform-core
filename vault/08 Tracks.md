@@ -48,6 +48,10 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 42 | [[Order rules]] | A shop may set a minimum goods amount and a maximum units-per-line. Zero turns the rule off. A short cart or an over-cap line is not charged. Customer prices are shown in rials. |
 | 43 | [[Buy again]] | A past order can return pictured, in-stock lines to the cart. A missing picture is skipped. Nothing is charged. The wallet page names each entry and does not post one. |
 | 44 | [[Checkout sheet]] | Checkout stores the rial sheet the shopper was shown. A short wallet, a closed day, a bare product, or a short cart cannot be placed. Saving the sheet does not charge. The order page prints a receipt that does not change the order. |
+| 45 | [[Courier note]] | Checkout can store a courier note. A card-like note is refused. The order keeps the note it stored. The receipt, packing slip, and delivery sheet show it and do not charge. |
+| 46 | [[Closure dates]] | An administrator records a date the shop takes no orders. That date does not charge, even on an open weekday. Reading the list does not charge. |
+| 47 | [[Price journal]] | An administrator reads price changes newest first. The same price writes nothing. Reading does not change the price. An order is not rewritten. |
+| 48 | [[Shop questions]] | A customer leaves a question once per client token. An administrator replies once. The reply does not change the order or the wallet. |
 
 ## Already written inside the money track
 
