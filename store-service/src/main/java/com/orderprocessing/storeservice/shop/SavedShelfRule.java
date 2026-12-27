@@ -24,6 +24,10 @@ public final class SavedShelfRule {
         return List.copyOf(problems);
     }
 
+    public static boolean canCart(boolean active, boolean pictured, int availableQuantity) {
+        return active && pictured && availableQuantity >= 1;
+    }
+
     public static boolean affectsWallet() {
         return false;
     }

@@ -36,6 +36,20 @@ class SavedShelfRuleTest {
     }
 
     @Test
+    void aPicturedInStockRowIsACartCandidate() {
+        assertThat(SavedShelfRule.canCart(true, true, 1)).isTrue();
+        assertThat(SavedShelfRule.canCart(true, true, 8)).isTrue();
+    }
+
+    @Test
+    void anUnavailableRowIsNotACartCandidate() {
+        assertThat(SavedShelfRule.canCart(false, true, 5)).isFalse();
+        assertThat(SavedShelfRule.canCart(true, false, 5)).isFalse();
+        assertThat(SavedShelfRule.canCart(true, true, 0)).isFalse();
+        assertThat(SavedShelfRule.canCart(false, false, 0)).isFalse();
+    }
+
+    @Test
     void savingDoesNotAffectTheWallet() {
         assertThat(SavedShelfRule.affectsWallet()).isFalse();
     }

@@ -86,7 +86,8 @@ public class SavedShelfService {
         int available = inventory.findById(row.getProductId())
                 .map(Inventory::getAvailableQuantity)
                 .orElse(0);
+        boolean canCart = SavedShelfRule.canCart(product.isActive(), pictured, available);
         return new SavedProductResponse(row.getProductId(), product.getName(), product.getPrice(),
-                product.isActive(), pictured, available, row.getCreatedAt());
+                product.isActive(), pictured, available, row.getCreatedAt(), canCart);
     }
 }

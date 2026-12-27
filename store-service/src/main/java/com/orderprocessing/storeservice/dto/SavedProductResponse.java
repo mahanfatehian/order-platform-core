@@ -11,6 +11,7 @@ public record SavedProductResponse(
         boolean active,
         boolean pictured,
         int availableQuantity,
-        Instant createdAt
+        Instant createdAt,
+        boolean canCart
 ) {
 }

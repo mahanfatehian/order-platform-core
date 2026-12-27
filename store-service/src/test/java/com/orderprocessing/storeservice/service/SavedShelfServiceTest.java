@@ -131,6 +131,7 @@ class SavedShelfServiceTest {
         assertThat(row.pictured()).isTrue();
         assertThat(row.availableQuantity()).isEqualTo(5);
         assertThat(row.createdAt()).isEqualTo(savedAt);
+        assertThat(row.canCart()).isTrue();
         verify(inventoryRepository, never()).save(any());
         verify(savedProductRepository, never()).save(any());
         assertThat(stock.getReservedQuantity()).isEqualTo(2);
@@ -154,6 +155,7 @@ class SavedShelfServiceTest {
 
         assertThat(rows).extracting(SavedProductResponse::productId).containsExactly(presentId);
         assertThat(rows.getFirst().availableQuantity()).isZero();
+        assertThat(rows.getFirst().canCart()).isFalse();
         verify(inventoryRepository, never()).save(any());
     }
 
