@@ -13,15 +13,15 @@ class OperatorNavTest {
     void adminLinksAreUniqueAndDoNotClaimALaunch() {
         List<OperatorLink> links = OperatorNav.admin();
 
-        assertThat(links).hasSize(10);
-        assertThat(new HashSet<>(links.stream().map(OperatorLink::path).toList())).hasSize(10);
+        assertThat(links).hasSize(11);
+        assertThat(new HashSet<>(links.stream().map(OperatorLink::path).toList())).hasSize(11);
         assertThat(links).allMatch(link -> !link.rule().toLowerCase().contains("now live"));
-        assertThat(links).extracting(OperatorLink::path).contains("/admin/readiness", "/admin/low-stock", "/admin/closures", "/admin/price-journal");
+        assertThat(links).extracting(OperatorLink::path).contains("/admin/readiness", "/admin/low-stock", "/admin/closures", "/admin/price-journal", "/admin/questions");
     }
 
     @Test
     void aCustomerLinkDoesNotMoveMoney() {
-        assertThat(OperatorNav.customer()).extracting(OperatorLink::path).containsExactly("/account/invoices");
+        assertThat(OperatorNav.customer()).extracting(OperatorLink::path).containsExactly("/account/invoices", "/account/questions");
     }
 
     @Test

@@ -80,6 +80,14 @@ public class AuthenticatedPlatformClient {
     public List<OpenHoldView> myOpenHolds() { return get(client::myOpenHolds); }
     public List<ClosureView> closures() { return get(client::closures); }
     public List<PriceChangeView> priceJournal() { return get(client::priceJournal); }
+    public List<ShopQuestionView> myQuestions() { return get(client::myQuestions); }
+    public ShopQuestionView askQuestion(String subject, String body, String clientToken, UUID orderId) {
+        return mutate(token -> client.askQuestion(token, subject, body, clientToken, orderId));
+    }
+    public List<ShopQuestionView> adminQuestions() { return get(client::adminQuestions); }
+    public ShopQuestionView replyQuestion(UUID id, String reply) {
+        return mutate(token -> client.replyQuestion(token, id, reply));
+    }
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }

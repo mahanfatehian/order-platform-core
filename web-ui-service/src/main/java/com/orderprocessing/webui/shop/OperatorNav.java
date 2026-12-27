@@ -17,11 +17,14 @@ public final class OperatorNav {
                 link("/admin/fulfillment-gaps", "Fulfillment gaps", "The read does not write an address or ship."),
                 link("/admin/closures", "Closures", "Reading the list does not charge. A closure is not a launch."),
                 link("/admin/price-journal", "Price journal", "Reading does not change the price."),
+                link("/admin/questions", "Questions", "A reply does not change the order or the wallet."),
                 link("/admin/readiness", "Readiness", "A clear count is not a launch."));
     }
 
     public static List<OperatorLink> customer() {
-        return List.of(link("/account/invoices", "Invoices", "These copies do not issue and do not move money."));
+        return List.of(
+                link("/account/invoices", "Invoices", "These copies do not issue and do not move money."),
+                link("/account/questions", "Questions", "Asking does not charge the wallet."));
     }
 
     private static OperatorLink link(String path, String label, String rule) {

@@ -160,6 +160,40 @@ public class PlatformClient {
                 .body(new ParameterizedTypeReference<>() { });
     }
 
+    public List<ShopQuestionView> myQuestions(String token) {
+        return orders.get().uri("/api/orders/me/questions")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public ShopQuestionView askQuestion(String token, String subject, String body, String clientToken, UUID orderId) {
+        java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("subject", subject);
+        payload.put("body", body);
+        payload.put("clientToken", clientToken);
+        if (orderId != null) {
+            payload.put("orderId", orderId);
+        }
+        return orders.post().uri("/api/orders/me/questions")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON).body(payload)
+                .retrieve().body(ShopQuestionView.class);
+    }
+
+    public List<ShopQuestionView> adminQuestions(String token) {
+        return orders.get().uri("/api/orders/admin/questions")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public ShopQuestionView replyQuestion(String token, UUID id, String reply) {
+        return orders.post().uri("/api/orders/admin/questions/{id}/reply", id)
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("reply", reply == null ? "" : reply))
+                .retrieve().body(ShopQuestionView.class);
+    }
+
     public CheckoutSheetView saveCheckoutSheet(String token, java.util.Map<String, Object> body) {
         return orders.post().uri("/api/orders/me/checkout-sheets").headers(headers -> bearer(headers, token))
                 .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(CheckoutSheetView.class);

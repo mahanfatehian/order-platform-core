@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Your questions</p>
+            <h1>Questions</h1>
+            <p>Ask the shop one question. Asking does not change an order or move money.</p>
+        </div>
+    </header>
+
+    <section class="surface surface--padded">
+        <h2>Ask a question</h2>
+        <form class="row g-3" th:action="@{/account/questions}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="clientToken" th:value="${clientToken}">
+            <div class="col-md-5">
+                <label class="form-label" for="question-subject">Subject</label>
+                <input id="question-subject" class="form-control" type="text" name="subject" maxlength="80" required>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="question-order">Order id (optional)</label>
+                <input id="question-order" class="form-control" type="text" name="orderId" maxlength="36">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="question-body">Question</label>
+                <textarea id="question-body" class="form-control" name="body" rows="4" maxlength="1000" required></textarea>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary" type="submit">Ask the shop</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="surface table-responsive mt-3" id="my-questions">
+        <h2>Your questions</h2>
+        <p th:if="${questions.isEmpty()}" id="my-questions-empty">No question is stored yet.</p>
+        <table class="table data-table" th:if="${!questions.isEmpty()}">
+            <thead><tr><th>Subject</th><th>Question</th><th>Reply</th></tr></thead>
+            <tbody>
+            <tr th:each="question : ${questions}">
+                <td th:text="${question.subject()}">Subject</td>
+                <td th:text="${question.body()}">Question</td>
+                <td>
+                    <span th:if="${#strings.isEmpty(question.reply())}">No reply yet. Asking did not charge the wallet.</span>
+                    <span th:unless="${#strings.isEmpty(question.reply())}" th:text="${question.reply()}">Reply</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
