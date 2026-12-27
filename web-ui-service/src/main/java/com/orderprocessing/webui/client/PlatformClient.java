@@ -199,6 +199,26 @@ public class PlatformClient {
                 .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(CheckoutSheetView.class);
     }
 
+    public List<SavedProductView> savedProducts(String token) {
+        return store.get().uri("/api/store/me/saved")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public SavedProductView saveProduct(String token, UUID productId) {
+        return store.post().uri("/api/store/me/saved")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("productId", productId))
+                .retrieve().body(SavedProductView.class);
+    }
+
+    public void removeSavedProduct(String token, UUID productId) {
+        store.delete().uri("/api/store/me/saved/{productId}", productId)
+                .headers(headers -> bearer(headers, token))
+                .retrieve().toBodilessEntity();
+    }
+
     public List<AddressView> addresses(String token) {
         List<AddressView> body = users.get().uri("/api/users/me/addresses")
                 .headers(headers -> bearer(headers, token)).retrieve()

@@ -24,7 +24,8 @@ public final class OperatorNav {
     public static List<OperatorLink> customer() {
         return List.of(
                 link("/account/invoices", "Invoices", "These copies do not issue and do not move money."),
-                link("/account/questions", "Questions", "Asking does not charge the wallet."));
+                link("/account/questions", "Questions", "Asking does not charge the wallet."),
+                link("/account/saved", "Saved", "Saving does not charge and does not add the product to the cart."));
     }
 
     private static OperatorLink link(String path, String label, String rule) {

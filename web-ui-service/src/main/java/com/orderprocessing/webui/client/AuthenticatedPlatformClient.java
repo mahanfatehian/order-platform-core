@@ -88,6 +88,13 @@ public class AuthenticatedPlatformClient {
     public ShopQuestionView replyQuestion(UUID id, String reply) {
         return mutate(token -> client.replyQuestion(token, id, reply));
     }
+    public List<SavedProductView> savedProducts() { return get(client::savedProducts); }
+    public SavedProductView saveProduct(UUID productId) {
+        return mutate(token -> client.saveProduct(token, productId));
+    }
+    public void removeSavedProduct(UUID productId) {
+        mutate(token -> { client.removeSavedProduct(token, productId); return null; });
+    }
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }

@@ -21,7 +21,7 @@ class OperatorNavTest {
 
     @Test
     void aCustomerLinkDoesNotMoveMoney() {
-        assertThat(OperatorNav.customer()).extracting(OperatorLink::path).containsExactly("/account/invoices", "/account/questions");
+        assertThat(OperatorNav.customer()).extracting(OperatorLink::path).containsExactly("/account/invoices", "/account/questions", "/account/saved");
     }
 
     @Test
