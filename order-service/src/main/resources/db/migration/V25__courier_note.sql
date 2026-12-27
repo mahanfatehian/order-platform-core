@@ -1,0 +1,3 @@
+ALTER TABLE orders ADD COLUMN courier_note VARCHAR(240) NOT NULL DEFAULT '';
+
+ALTER TABLE checkout_sheets ADD COLUMN courier_note VARCHAR(240) NOT NULL DEFAULT '';

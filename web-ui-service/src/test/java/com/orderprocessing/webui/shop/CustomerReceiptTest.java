@@ -38,6 +38,17 @@ class CustomerReceiptTest {
     }
 
     @Test
+    void aCourierNoteIsPrintedAndDoesNotChangeTheOrder() {
+        OrderView order = new OrderView(UUID.randomUUID(), UUID.randomUUID(), "CONFIRMED", BigDecimal.valueOf(11_000L),
+                null, List.of(item()), Instant.now(), Instant.now(), false, null, UUID.randomUUID(), 11_000L,
+                "CAPTURED", "A", "Street", null, "Tehran", null, null, null, "IR", 1000, 1_000L, 30, null,
+                "Ring twice");
+        String receipt = CustomerReceipt.of(order);
+        assertThat(receipt).contains("Courier note: Ring twice. This receipt does not change the order.");
+        assertThat(receipt).doesNotContain("$");
+    }
+
+    @Test
     void anIncompleteAddressIsNotInvented() {
         OrderView order = new OrderView(UUID.randomUUID(), UUID.randomUUID(), "CONFIRMED", BigDecimal.valueOf(11_000L),
                 null, List.of(item()), Instant.now(), Instant.now(), false, null, UUID.randomUUID(), 11_000L,

@@ -111,6 +111,10 @@ public class PlatformClient {
 
     public OrderView createOrder(String token, Map<UUID, Integer> quantities, UUID addressId, String idempotencyKey,
                                  Integer returnDays) {
+        return createOrder(token, quantities, addressId, idempotencyKey, returnDays, null);
+    }
+    public OrderView createOrder(String token, Map<UUID, Integer> quantities, UUID addressId, String idempotencyKey,
+                                 Integer returnDays, String courierNote) {
         List<Map<String, Object>> items = quantities.entrySet().stream()
                 .map(entry -> Map.<String, Object>of("productId", entry.getKey(), "quantity", entry.getValue())).toList();
         java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
@@ -118,6 +122,9 @@ public class PlatformClient {
         body.put("addressId", addressId);
         if (returnDays != null) {
             body.put("returnDays", returnDays);
+        }
+        if (courierNote != null && !courierNote.isBlank()) {
+            body.put("courierNote", courierNote);
         }
         return orders.post().uri("/api/orders").headers(headers -> {
                     bearer(headers, token);

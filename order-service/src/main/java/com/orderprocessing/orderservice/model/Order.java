@@ -84,6 +84,9 @@ public class Order {
     @Column(name = "delivered_at")
     private Instant deliveredAt;
 
+    @Column(name = "courier_note", nullable = false, length = 240)
+    private String courierNote = "";
+
     @Column(name = "idempotency_key", length = 100)
     private String idempotencyKey;
 

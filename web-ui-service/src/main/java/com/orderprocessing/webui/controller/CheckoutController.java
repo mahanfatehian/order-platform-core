@@ -79,13 +79,14 @@ public class CheckoutController {
         model.addAttribute("walletShort", review.shortBalance());
         model.addAttribute("shortfall", CheckoutShortfall.rials(
                 review.charge().chargedMinor(), balance == null ? null : balance.available()));
-        model.addAttribute("sheet", checkoutSheet(quote, balance));
+        model.addAttribute("sheet", checkoutSheet(quote, balance, ""));
         return "checkout/review";
     }
 
     @PostMapping
     public String create(@RequestParam String idempotencyKey,
                          @RequestParam(required = false) UUID addressId,
+                         @RequestParam(required = false) String courierNote,
                          HttpSession session, RedirectAttributes redirect) {
         Object expected = session.getAttribute(KEY);
         if (expected == null || !expected.equals(idempotencyKey)) {
@@ -134,9 +135,25 @@ public class CheckoutController {
             redirect.addFlashAttribute("warning", "A line is over the shop quantity cap. Nothing was charged.");
             return "redirect:/app/cart";
         }
+        String note = courierNote == null ? "" : courierNote;
+        if (!note.isBlank()) {
+            try {
+                saveCheckoutSheet(quote, balance, note);
+            } catch (BackendClientException exception) {
+                if (exception.getStatus().value() == 400) {
+                    redirect.addFlashAttribute("warning", "The courier note was refused. Nothing was charged.");
+                    return "redirect:/app/checkout";
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
         OrderView order;
         try {
-            order = client.createOrder(quantities, addressId, idempotencyKey, copiedReturnDays());
+            if (note.isBlank()) {
+                order = client.createOrder(quantities, addressId, idempotencyKey, copiedReturnDays());
+            } else {
+                order = client.createOrder(quantities, addressId, idempotencyKey, copiedReturnDays(), note);
+            }
         } catch (BackendClientException exception) {
             if ("INSUFFICIENT_FUNDS".equals(exception.getCode()) || "WALLET_NOT_FOUND".equals(exception.getCode())) {
                 redirect.addFlashAttribute("warning",
@@ -161,7 +178,7 @@ public class CheckoutController {
             redirect.addFlashAttribute("warning", "Wallet charged. Choose a ship-to address, then place the order.");
             return "redirect:/app/checkout";
         }
-        return create(idempotencyKey, addressId, session, redirect);
+        return create(idempotencyKey, addressId, "", session, redirect);
     }
 
     /**
@@ -201,8 +218,17 @@ public class CheckoutController {
         session.removeAttribute(REVIEWED_ADDRESS);
     }
 
-    private com.orderprocessing.webui.dto.CheckoutSheetView checkoutSheet(CartView quote, WalletBalanceView balance) {
+    private com.orderprocessing.webui.dto.CheckoutSheetView checkoutSheet(CartView quote, WalletBalanceView balance,
+                                                                               String courierNote) {
         try {
+            return saveCheckoutSheet(quote, balance, courierNote);
+        } catch (RuntimeException exception) {
+            return null;
+        }
+    }
+
+    private com.orderprocessing.webui.dto.CheckoutSheetView saveCheckoutSheet(CartView quote, WalletBalanceView balance,
+                                                                             String courierNote) {
             ShopWindowView rules = shopRules();
             java.util.ArrayList<java.util.Map<String, Object>> lines = new java.util.ArrayList<>();
             for (com.orderprocessing.webui.dto.QuoteItemView item : quote.items()) {
@@ -225,10 +251,8 @@ public class CheckoutController {
             body.put("minimumRials", rules == null ? 0L : rules.minOrderRials());
             body.put("maxUnits", rules == null ? 0 : rules.maxUnits());
             body.put("browserRials", 0L);
+            body.put("courierNote", courierNote == null ? "" : courierNote);
             return client.saveCheckoutSheet(body);
-        } catch (RuntimeException exception) {
-            return null;
-        }
     }
 
     private boolean shopOpen() {

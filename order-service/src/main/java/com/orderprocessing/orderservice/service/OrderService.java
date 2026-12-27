@@ -1,5 +1,7 @@
 package com.orderprocessing.orderservice.service;
 
+import com.orderprocessing.orderservice.sheet.CourierNote;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.orderprocessing.kafkacommon.KafkaEventRegistry;
@@ -176,6 +178,7 @@ public class OrderService {
             return replayOrConflict(existing.get(), quantities, ReturnSnapshot.clean(request.getReturnDays()));
         }
         AddressBookClient.ShipToAddress shipTo = requireShipTo(userId, request.getAddressId());
+        String courierNote = CourierNote.clean(request.getCourierNote());
 
         StoreQuoteResponse quote = loadAuthoritativeQuote(quantities);
         Map<UUID, StoreQuoteItemResponse> quoteByProduct = validateQuote(quantities, quote);
@@ -191,7 +194,7 @@ public class OrderService {
         return Objects.requireNonNull(orderTransactions.execute(status ->
                 persistQuotedOrder(userId, quantities, quoteByProduct, normalizedKey, normalizedCorrelationId,
                         orderId, hold, shipTo, tax.rateBps(), taxMinor,
-                        ReturnSnapshot.clean(request.getReturnDays()))));
+                        ReturnSnapshot.clean(request.getReturnDays()), courierNote)));
     }
 
     private AddressBookClient.ShipToAddress requireShipTo(UUID userId, UUID addressId) {
@@ -221,7 +224,8 @@ public class OrderService {
                                               AddressBookClient.ShipToAddress shipTo,
                                               int taxRateBps,
                                               long taxMinor,
-                                              int returnDays) {
+                                              int returnDays,
+                                              String courierNote) {
         if (normalizedKey != null) {
             orderRepository.acquireIdempotencyLock(userId + ":" + normalizedKey);
             Optional<Order> existing = findIdempotentOrder(userId, normalizedKey);
@@ -241,6 +245,7 @@ public class OrderService {
         order.setWalletAmountMinor(hold.amountMinor());
         copyShipTo(order, shipTo);
         order.setReturnDaysSnapshot(returnDays);
+        order.setCourierNote(courierNote == null ? "" : courierNote);
         order.setCreatedAt(now);
         order.setUpdatedAt(now);
 
@@ -910,6 +915,7 @@ public class OrderService {
                 .shipCountry(order.getShipCountry())
                 .returnDaysSnapshot(order.getReturnDaysSnapshot() == null ? 30 : order.getReturnDaysSnapshot())
                 .deliveredAt(order.getDeliveredAt())
+                .courierNote(order.getCourierNote() == null ? "" : order.getCourierNote())
                 .build();
     }
 

@@ -30,6 +30,12 @@
         <p class="small muted mb-0" th:if="${slip.lines().isEmpty()}">This order has no lines on the snapshot.</p>
     </section>
 
+    <section class="surface surface--padded mt-3" th:if="${!#strings.isEmpty(slip.courierNote())}" aria-label="Courier note">
+        <h2>Courier note</h2>
+        <p id="slip-courier-note" th:text="${slip.courierNote()}">Note</p>
+        <p class="small muted">This note does not pack, ship, or add a price.</p>
+    </section>
+
     <section class="surface surface--padded mt-3" aria-label="Ship-to snapshot">
         <h2>Ship to</h2>
         <p th:if="${!slip.shipTo().stored()}" class="small muted">No ship-to address was stored with this order.</p>

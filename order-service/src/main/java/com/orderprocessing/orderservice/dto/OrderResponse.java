@@ -70,4 +70,6 @@ public class OrderResponse {
     private Integer returnDaysSnapshot;
 
     private Instant deliveredAt;
+
+    private String courierNote;
 }

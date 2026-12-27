@@ -41,7 +41,11 @@ public class AuthenticatedPlatformClient {
         return createOrder(quantities, addressId, key, null);
     }
     public OrderView createOrder(Map<UUID, Integer> quantities, UUID addressId, String key, Integer returnDays) {
-        return mutate(token -> client.createOrder(token, quantities, addressId, key, returnDays));
+        return createOrder(quantities, addressId, key, returnDays, null);
+    }
+    public OrderView createOrder(Map<UUID, Integer> quantities, UUID addressId, String key, Integer returnDays,
+                                 String courierNote) {
+        return mutate(token -> client.createOrder(token, quantities, addressId, key, returnDays, courierNote));
     }
     public CheckoutSheetView saveCheckoutSheet(java.util.Map<String, Object> body) {
         return mutate(token -> client.saveCheckoutSheet(token, body));
