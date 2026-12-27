@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -25,5 +26,13 @@ class SellTodayTest {
     @Test
     void aShelfWithNoPictureCannotSell() {
         assertThat(SellToday.canTakeOrder(ShopHours.EVERY_DAY, FRIDAY, 0)).isFalse();
+    }
+
+    @Test
+    void fridayIsOpenByWeekdayButAClosureDateDoesNotSell() {
+        assertThat(ShopHours.openToday(ShopHours.EVERY_DAY, FRIDAY)).isTrue();
+        assertThat(SellToday.canTakeOrder(ShopHours.EVERY_DAY, FRIDAY, 2, Set.of(FRIDAY))).isFalse();
+        assertThat(SellToday.canTakeOrder(ShopHours.EVERY_DAY, FRIDAY, 2, Set.of())).isTrue();
+        assertThat(SellToday.canTakeOrder(ShopHours.EVERY_DAY, FRIDAY, 0, Set.of())).isFalse();
     }
 }

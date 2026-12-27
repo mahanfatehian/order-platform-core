@@ -12,6 +12,15 @@ public record CheckoutSheetRequest(
         boolean shopOpen,
         long minimumRials,
         int maxUnits,
-        long browserRials
+        long browserRials,
+        String courierNote
 ) {
+    public CheckoutSheetRequest {
+        courierNote = courierNote == null ? "" : courierNote;
+    }
+
+    public CheckoutSheetRequest(List<CheckoutSheetLineRequest> lines, int rateBps, Long availableRials,
+                                boolean shopOpen, long minimumRials, int maxUnits, long browserRials) {
+        this(lines, rateBps, availableRials, shopOpen, minimumRials, maxUnits, browserRials, "");
+    }
 }

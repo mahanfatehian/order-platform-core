@@ -14,6 +14,10 @@ public record CheckoutSheetView(
         boolean mayPlace,
         List<String> problems,
         String text,
-        Instant createdAt
+        Instant createdAt,
+        String courierNote
 ) {
+    public CheckoutSheetView {
+        courierNote = courierNote == null ? "" : courierNote;
+    }
 }

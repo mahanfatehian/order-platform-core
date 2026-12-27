@@ -70,6 +70,9 @@
                             <label class="form-check-label" th:for="|address-${address.id()}|" th:text="${address.summary()}">Address</label>
                         </div>
                     </fieldset>
+                    <label class="form-label" for="courierNote">Courier note</label>
+                    <textarea class="form-control mb-1" id="courierNote" name="courierNote" maxlength="240" rows="2" placeholder="Optional note for the handoff"></textarea>
+                    <p class="small muted">A courier note does not change the charge.</p>
                     <input type="hidden" name="idempotencyKey" th:value="${idempotencyKey}">
                     <button class="btn btn-primary btn-lg w-100" type="submit"
                             th:disabled="${!cart.checkoutReady() or walletShort or addresses.isEmpty()}">Place order</button>

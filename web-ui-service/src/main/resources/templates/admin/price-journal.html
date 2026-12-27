@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Read-only</p>
+            <h1>Price journal</h1>
+            <p>Reading this journal does not change the price or the stock.</p>
+        </div>
+    </header>
+
+    <section class="surface table-responsive" id="price-journal">
+        <p th:if="${rows.isEmpty()}" id="price-journal-empty">No price change is recorded.</p>
+        <table class="table data-table" th:if="${!rows.isEmpty()}">
+            <thead><tr><th>Product</th><th>Old price</th><th>New price</th><th>Changed</th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${rows}">
+                <td class="mono" th:text="${row.productId()}">product</td>
+                <td th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(row.oldPrice())}">0 rials</td>
+                <td th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(row.newPrice())}">0 rials</td>
+                <td th:text="${#temporals.format(row.changedAt(),'MMM d, yyyy HH:mm')}">date</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

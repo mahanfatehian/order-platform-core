@@ -42,4 +42,6 @@ public class CheckoutSheetRecord {
     private String notes;
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+    @Column(name = "courier_note", nullable = false, length = 240)
+    private String courierNote = "";
 }

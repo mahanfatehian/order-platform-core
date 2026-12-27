@@ -8,4 +8,6 @@ import java.util.UUID;
 
 public interface CheckoutSheetRepository extends JpaRepository<CheckoutSheetRecord, UUID> {
     List<CheckoutSheetRecord> findTop20ByUserIdOrderByCreatedAtDesc(UUID userId);
+
+    List<CheckoutSheetRecord> findTop50ByOrderByCreatedAtDesc();
 }

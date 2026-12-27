@@ -46,6 +46,9 @@ public final class CustomerReceipt {
         if (order.trackingReference() != null && !order.trackingReference().isBlank()) {
             lines.add("Tracking " + order.trackingReference().trim() + ". A tracking line does not mark the order delivered.");
         }
+        if (order.courierNote() != null && !order.courierNote().isBlank()) {
+            lines.add("Courier note: " + order.courierNote().trim() + ". This receipt does not change the order.");
+        }
         lines.add("Prices are rials. There is no guest checkout.");
         return String.join("\n", lines);
     }

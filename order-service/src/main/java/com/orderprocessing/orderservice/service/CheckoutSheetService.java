@@ -9,6 +9,7 @@ import com.orderprocessing.orderservice.model.CheckoutSheetRecord;
 import com.orderprocessing.orderservice.repository.CheckoutSheetLineRepository;
 import com.orderprocessing.orderservice.repository.CheckoutSheetRepository;
 import com.orderprocessing.orderservice.sheet.CheckoutSheet;
+import com.orderprocessing.orderservice.sheet.CourierNote;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +33,7 @@ public class CheckoutSheetService {
 
     @Transactional
     public CheckoutSheetResponse save(UUID userId, CheckoutSheetRequest request) {
+        String courierNote = CourierNote.clean(request.courierNote());
         List<CheckoutSheet.LineIn> inputs = request.lines().stream()
                 .map(CheckoutSheetService::toLine)
                 .toList();
@@ -51,6 +53,7 @@ public class CheckoutSheetService {
         record.setProblems(String.join("\n", priced.problems()));
         record.setNotes(String.join("\n", priced.notes()));
         record.setCreatedAt(Instant.now());
+        record.setCourierNote(courierNote);
         sheets.save(record);
         for (CheckoutSheet.LineOut line : priced.lines()) {
             CheckoutSheetLineRecord row = new CheckoutSheetLineRecord();
@@ -69,6 +72,17 @@ public class CheckoutSheetService {
     @Transactional(readOnly = true)
     public List<CheckoutSheetResponse> mine(UUID userId) {
         return sheets.findTop20ByUserIdOrderByCreatedAtDesc(userId).stream()
+                .map(record -> toResponse(record, storedLines(record.getId()), split(record.getNotes()), storedText(record)))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CheckoutSheetResponse> adminQueue() {
+        List<CheckoutSheetRecord> rows = sheets.findTop50ByOrderByCreatedAtDesc();
+        if (rows == null || rows.isEmpty()) {
+            return List.of();
+        }
+        return rows.stream()
                 .map(record -> toResponse(record, storedLines(record.getId()), split(record.getNotes()), storedText(record)))
                 .toList();
     }
@@ -97,7 +111,7 @@ public class CheckoutSheetService {
         return new CheckoutSheetResponse(record.getId(), record.getGoodsRials(), record.getRateBps(),
                 record.getTaxRials(), record.getChargedRials(), record.getShortfallRials(), record.getMinimumRials(),
                 record.isShopOpen(), record.isMayPlace(), split(record.getProblems()), notes, rows, text,
-                record.getCreatedAt());
+                record.getCreatedAt(), record.getCourierNote());
     }
 
     private static CheckoutSheet.LineIn toLine(CheckoutSheetLineRequest line) {

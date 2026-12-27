@@ -111,6 +111,10 @@ public class PlatformClient {
 
     public OrderView createOrder(String token, Map<UUID, Integer> quantities, UUID addressId, String idempotencyKey,
                                  Integer returnDays) {
+        return createOrder(token, quantities, addressId, idempotencyKey, returnDays, null);
+    }
+    public OrderView createOrder(String token, Map<UUID, Integer> quantities, UUID addressId, String idempotencyKey,
+                                 Integer returnDays, String courierNote) {
         List<Map<String, Object>> items = quantities.entrySet().stream()
                 .map(entry -> Map.<String, Object>of("productId", entry.getKey(), "quantity", entry.getValue())).toList();
         java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
@@ -119,6 +123,9 @@ public class PlatformClient {
         if (returnDays != null) {
             body.put("returnDays", returnDays);
         }
+        if (courierNote != null && !courierNote.isBlank()) {
+            body.put("courierNote", courierNote);
+        }
         return orders.post().uri("/api/orders").headers(headers -> {
                     bearer(headers, token);
                     headers.set("Idempotency-Key", idempotencyKey);
@@ -126,9 +133,96 @@ public class PlatformClient {
                 .body(body).retrieve().body(OrderView.class);
     }
 
+    public java.util.List<ClosureView> closures(String token) {
+        return store.get().uri("/api/store/admin/closures")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public ClosureView addClosure(String token, java.time.LocalDate date, String reason) {
+        java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("date", date == null ? null : date.toString());
+        body.put("reason", reason == null ? "" : reason);
+        return store.post().uri("/api/store/admin/closures")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON).body(body)
+                .retrieve().body(ClosureView.class);
+    }
+
+    public void removeClosure(String token, java.time.LocalDate date) {
+        store.delete().uri("/api/store/admin/closures/{date}", date.toString())
+                .headers(headers -> bearer(headers, token)).retrieve().toBodilessEntity();
+    }
+
+    public java.util.List<PriceChangeView> priceJournal(String token) {
+        return store.get().uri("/api/store/admin/price-journal")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public List<ShopQuestionView> myQuestions(String token) {
+        return orders.get().uri("/api/orders/me/questions")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public ShopQuestionView askQuestion(String token, String subject, String body, String clientToken, UUID orderId) {
+        java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("subject", subject);
+        payload.put("body", body);
+        payload.put("clientToken", clientToken);
+        if (orderId != null) {
+            payload.put("orderId", orderId);
+        }
+        return orders.post().uri("/api/orders/me/questions")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON).body(payload)
+                .retrieve().body(ShopQuestionView.class);
+    }
+
+    public List<ShopQuestionView> adminQuestions(String token) {
+        return orders.get().uri("/api/orders/admin/questions")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public ShopQuestionView replyQuestion(String token, UUID id, String reply) {
+        return orders.post().uri("/api/orders/admin/questions/{id}/reply", id)
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("reply", reply == null ? "" : reply))
+                .retrieve().body(ShopQuestionView.class);
+    }
+
     public CheckoutSheetView saveCheckoutSheet(String token, java.util.Map<String, Object> body) {
         return orders.post().uri("/api/orders/me/checkout-sheets").headers(headers -> bearer(headers, token))
                 .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(CheckoutSheetView.class);
+    }
+
+    public List<CheckoutSheetView> adminCheckoutSheets(String token) {
+        return orders.get().uri("/api/orders/admin/checkout-sheets")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public List<SavedProductView> savedProducts(String token) {
+        return store.get().uri("/api/store/me/saved")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public SavedProductView saveProduct(String token, UUID productId) {
+        return store.post().uri("/api/store/me/saved")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("productId", productId))
+                .retrieve().body(SavedProductView.class);
+    }
+
+    public void removeSavedProduct(String token, UUID productId) {
+        store.delete().uri("/api/store/me/saved/{productId}", productId)
+                .headers(headers -> bearer(headers, token))
+                .retrieve().toBodilessEntity();
     }
 
     public List<AddressView> addresses(String token) {

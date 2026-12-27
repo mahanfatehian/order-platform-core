@@ -19,6 +19,12 @@
         <p id="sheet-tracking-missing" th:unless="${sheet.hasTracking()}">No tracking reference is stored on this order.</p>
     </section>
 
+    <section class="surface surface--padded mt-3" th:if="${!#strings.isEmpty(sheet.courierNote())}" aria-label="Courier note">
+        <h2>Courier note</h2>
+        <p id="sheet-courier-note" th:text="${sheet.courierNote()}">Note</p>
+        <p class="small muted">This note does not pack, ship, or add a price.</p>
+    </section>
+
     <section class="surface surface--padded mt-3" aria-label="Ship-to snapshot">
         <h2>Ship to</h2>
         <p th:if="${!sheet.shipTo().stored()}" class="small muted">No ship-to address was stored with this order.</p>

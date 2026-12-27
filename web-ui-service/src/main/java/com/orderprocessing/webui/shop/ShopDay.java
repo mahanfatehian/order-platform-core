@@ -3,9 +3,10 @@ package com.orderprocessing.webui.shop;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Collection;
 
 /**
- * Reads the shop's saved open days. The store service writes the same MON,TUE tokens.
+ * Reads the shop's saved open days and closure dates. The store service writes the same MON,TUE tokens.
  */
 public final class ShopDay {
     public static final ZoneId TEHRAN = ZoneId.of("Asia/Tehran");
@@ -27,8 +28,23 @@ public final class ShopDay {
         return trimmed.toUpperCase().contains(token(day));
     }
 
+    public static boolean closedOn(LocalDate today, Collection<LocalDate> closures) {
+        return today != null && closures != null && closures.contains(today);
+    }
+
     public static boolean openToday(String stored) {
-        return openOn(stored, LocalDate.now(TEHRAN).getDayOfWeek());
+        return openToday(stored, LocalDate.now(TEHRAN), java.util.List.of());
+    }
+
+    public static boolean openToday(String stored, Collection<LocalDate> closures) {
+        return openToday(stored, LocalDate.now(TEHRAN), closures);
+    }
+
+    public static boolean openToday(String stored, LocalDate today, Collection<LocalDate> closures) {
+        if (closedOn(today, closures)) {
+            return false;
+        }
+        return openOn(stored, today == null ? null : today.getDayOfWeek());
     }
 
     private static String token(DayOfWeek day) {
