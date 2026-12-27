@@ -154,6 +154,12 @@ public class PlatformClient {
                 .headers(headers -> bearer(headers, token)).retrieve().toBodilessEntity();
     }
 
+    public java.util.List<PriceChangeView> priceJournal(String token) {
+        return store.get().uri("/api/store/admin/price-journal")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
     public CheckoutSheetView saveCheckoutSheet(String token, java.util.Map<String, Object> body) {
         return orders.post().uri("/api/orders/me/checkout-sheets").headers(headers -> bearer(headers, token))
                 .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(CheckoutSheetView.class);

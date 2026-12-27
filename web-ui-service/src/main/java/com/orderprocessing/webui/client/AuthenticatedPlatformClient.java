@@ -79,6 +79,7 @@ public class AuthenticatedPlatformClient {
     public List<WalletEntryView> myWalletEntries() { return get(client::myWalletEntries); }
     public List<OpenHoldView> myOpenHolds() { return get(client::myOpenHolds); }
     public List<ClosureView> closures() { return get(client::closures); }
+    public List<PriceChangeView> priceJournal() { return get(client::priceJournal); }
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }
