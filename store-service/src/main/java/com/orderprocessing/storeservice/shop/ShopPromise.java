@@ -3,6 +3,7 @@ package com.orderprocessing.storeservice.shop;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * What the public shelf may say before a customer signs in. It does not place an order.
@@ -18,8 +19,13 @@ public final class ShopPromise {
     }
 
     public static Promise of(String openDays, int returnDays, int pictured, LocalDate today) {
+        return of(openDays, returnDays, pictured, today, Set.of());
+    }
+
+    public static Promise of(String openDays, int returnDays, int pictured, LocalDate today,
+                             Set<LocalDate> closures) {
         int days = ReturnDays.clean(returnDays);
-        boolean open = SellToday.canTakeOrder(openDays, today, Math.max(pictured, 1)) && pictured > 0;
+        boolean open = SellToday.canTakeOrder(openDays, today, Math.max(pictured, 1), closures) && pictured > 0;
         String next = DayName.of(SellToday.nextDay(openDays, today));
         List<String> lines = new ArrayList<>();
         if (pictured < 1) {

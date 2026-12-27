@@ -15,6 +15,7 @@ public final class OperatorNav {
                 link("/admin/picture-gaps", "Missing pictures", "The list does not upload a picture."),
                 link("/admin/status-history", "Status history", "The read does not change an order."),
                 link("/admin/fulfillment-gaps", "Fulfillment gaps", "The read does not write an address or ship."),
+                link("/admin/closures", "Closures", "Reading the list does not charge. A closure is not a launch."),
                 link("/admin/readiness", "Readiness", "A clear count is not a launch."));
     }
 

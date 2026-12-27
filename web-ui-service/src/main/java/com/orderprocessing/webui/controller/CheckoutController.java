@@ -247,7 +247,7 @@ public class CheckoutController {
             body.put("lines", lines);
             body.put("rateBps", taxRateBps);
             body.put("availableRials", balance == null ? null : balance.available());
-            body.put("shopOpen", true);
+            body.put("shopOpen", shopOpen());
             body.put("minimumRials", rules == null ? 0L : rules.minOrderRials());
             body.put("maxUnits", rules == null ? 0 : rules.maxUnits());
             body.put("browserRials", 0L);
@@ -258,7 +258,9 @@ public class CheckoutController {
     private boolean shopOpen() {
         try {
             com.orderprocessing.webui.dto.ShopWindowView window = shop.window();
-            return com.orderprocessing.webui.shop.ShopDay.openToday(window == null ? null : window.openDays());
+            return com.orderprocessing.webui.shop.ShopDay.openToday(
+                    window == null ? null : window.openDays(),
+                    window == null ? java.util.List.of() : window.closures());
         } catch (org.springframework.web.client.RestClientException exception) {
             return false;
         }

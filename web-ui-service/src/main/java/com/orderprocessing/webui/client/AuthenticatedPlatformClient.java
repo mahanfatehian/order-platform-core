@@ -78,6 +78,13 @@ public class AuthenticatedPlatformClient {
     public WalletBalanceView myWalletBalance() { return get(client::myWalletBalance); }
     public List<WalletEntryView> myWalletEntries() { return get(client::myWalletEntries); }
     public List<OpenHoldView> myOpenHolds() { return get(client::myOpenHolds); }
+    public List<ClosureView> closures() { return get(client::closures); }
+    public ClosureView addClosure(java.time.LocalDate date, String reason) {
+        return mutate(t -> client.addClosure(t, date, reason));
+    }
+    public void removeClosure(java.time.LocalDate date) {
+        mutate(t -> { client.removeClosure(t, date); return null; });
+    }
     public TaxRateView taxRate() { return get(client::taxRate); }
     public List<TaxRateChangeView> taxRateHistory() { return get(client::taxRateHistory); }
     public InvoiceCopyPageView invoiceCopies() { return get(client::invoiceCopies); }

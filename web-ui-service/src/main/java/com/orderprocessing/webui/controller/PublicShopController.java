@@ -59,14 +59,17 @@ public class PublicShopController {
         model.addAttribute("page", Math.max(0, page));
         model.addAttribute("buyHref", ShopFront.buyHref());
         ShopWindowView shown = (ShopWindowView) model.getAttribute("window");
+        java.time.LocalDate today = java.time.LocalDate.now(com.orderprocessing.webui.shop.ShopDay.TEHRAN);
+        java.util.List<java.time.LocalDate> closures = shown == null ? java.util.List.of() : shown.closures();
+        boolean closedToday = com.orderprocessing.webui.shop.ShopDay.closedOn(today, closures);
         model.addAttribute("shopOpen", com.orderprocessing.webui.shop.ShopDay.openToday(
-                shown == null ? null : shown.openDays()));
+                shown == null ? null : shown.openDays(), today, closures));
+        model.addAttribute("closedToday", closedToday);
         model.addAttribute("returnDays", shown == null ? 30 : shown.returnDays());
         model.addAttribute("promiseLines", com.orderprocessing.webui.shop.PromiseCopy.lines(
                 shown == null ? null : shown.openDays(),
                 shown == null ? 30 : shown.returnDays(),
-                true,
-                java.time.LocalDate.now(com.orderprocessing.webui.shop.ShopDay.TEHRAN)));
+                true, today, closures));
         return "shop/index";
     }
 

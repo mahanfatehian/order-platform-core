@@ -133,6 +133,27 @@ public class PlatformClient {
                 .body(body).retrieve().body(OrderView.class);
     }
 
+    public java.util.List<ClosureView> closures(String token) {
+        return store.get().uri("/api/store/admin/closures")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public ClosureView addClosure(String token, java.time.LocalDate date, String reason) {
+        java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("date", date == null ? null : date.toString());
+        body.put("reason", reason == null ? "" : reason);
+        return store.post().uri("/api/store/admin/closures")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON).body(body)
+                .retrieve().body(ClosureView.class);
+    }
+
+    public void removeClosure(String token, java.time.LocalDate date) {
+        store.delete().uri("/api/store/admin/closures/{date}", date.toString())
+                .headers(headers -> bearer(headers, token)).retrieve().toBodilessEntity();
+    }
+
     public CheckoutSheetView saveCheckoutSheet(String token, java.util.Map<String, Object> body) {
         return orders.post().uri("/api/orders/me/checkout-sheets").headers(headers -> bearer(headers, token))
                 .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(CheckoutSheetView.class);
