@@ -66,4 +66,10 @@ public class OrderResponse {
     private String shipPhone;
 
     private String shipCountry;
+
+    private Integer returnDaysSnapshot;
+
+    private Instant deliveredAt;
+
+    private String courierNote;
 }

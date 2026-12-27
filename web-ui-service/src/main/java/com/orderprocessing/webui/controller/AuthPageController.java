@@ -9,6 +9,7 @@ import com.orderprocessing.webui.form.RegistrationForm;
 import com.orderprocessing.webui.model.UiAuthenticatedUser;
 import com.orderprocessing.webui.service.LoginAttemptService;
 import com.orderprocessing.webui.service.UiAuthenticationService;
+import com.orderprocessing.webui.shop.ShopReturn;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -81,7 +82,9 @@ public class AuthPageController {
         try {
             UiAuthenticatedUser user = authenticationService.authenticate(loginForm, request, response);
             loginAttemptService.clearLoginFailures(loginForm.getUsername(), clientIp);
-            return landingPage(user);
+            return ShopReturn.allow(request.getParameter("next")) == null
+                    ? landingPage(user)
+                    : "redirect:" + ShopReturn.allow(request.getParameter("next"));
         } catch (BackendClientException exception) {
             if (exception.getStatus().value() == 401) {
                 loginAttemptService.recordLoginFailure(loginForm.getUsername(), clientIp);

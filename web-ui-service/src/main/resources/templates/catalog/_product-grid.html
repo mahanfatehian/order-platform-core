@@ -18,7 +18,7 @@
                 <p th:text="${#strings.abbreviate(product.description() ?: 'No description available',110)}">Description</p>
                 <div class="product-card__footer">
                     <div>
-                        <span class="money" th:text="|$${#numbers.formatDecimal(product.price(),1,2)}|">$0</span>
+                        <span class="money" th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(product.price())}">120,000 rials</span>
                         <span class="availability d-block mt-1" th:classappend="${!product.inStock()} ? ' availability--out'"
                               th:text="${product.inStock()} ? |${product.availableQuantity()} available| : 'Unavailable'">Available</span>
                     </div>

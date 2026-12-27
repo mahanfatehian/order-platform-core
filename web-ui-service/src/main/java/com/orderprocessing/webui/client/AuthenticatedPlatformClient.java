@@ -38,7 +38,17 @@ public class AuthenticatedPlatformClient {
     public ProductView product(UUID id) { return get(token -> client.product(token, id)); }
     public CartView quote(Map<UUID, Integer> quantities) { return get(token -> client.quote(token, quantities)); }
     public OrderView createOrder(Map<UUID, Integer> quantities, UUID addressId, String key) {
-        return mutate(token -> client.createOrder(token, quantities, addressId, key));
+        return createOrder(quantities, addressId, key, null);
+    }
+    public OrderView createOrder(Map<UUID, Integer> quantities, UUID addressId, String key, Integer returnDays) {
+        return createOrder(quantities, addressId, key, returnDays, null);
+    }
+    public OrderView createOrder(Map<UUID, Integer> quantities, UUID addressId, String key, Integer returnDays,
+                                 String courierNote) {
+        return mutate(token -> client.createOrder(token, quantities, addressId, key, returnDays, courierNote));
+    }
+    public CheckoutSheetView saveCheckoutSheet(java.util.Map<String, Object> body) {
+        return mutate(token -> client.saveCheckoutSheet(token, body));
     }
     public List<AddressView> addresses() { return get(client::addresses); }
     public AddressView address(UUID id) { return get(token -> client.address(token, id)); }
@@ -68,6 +78,30 @@ public class AuthenticatedPlatformClient {
     public WalletBalanceView myWalletBalance() { return get(client::myWalletBalance); }
     public List<WalletEntryView> myWalletEntries() { return get(client::myWalletEntries); }
     public List<OpenHoldView> myOpenHolds() { return get(client::myOpenHolds); }
+    public List<ClosureView> closures() { return get(client::closures); }
+    public List<PriceChangeView> priceJournal() { return get(client::priceJournal); }
+    public List<ShopQuestionView> myQuestions() { return get(client::myQuestions); }
+    public ShopQuestionView askQuestion(String subject, String body, String clientToken, UUID orderId) {
+        return mutate(token -> client.askQuestion(token, subject, body, clientToken, orderId));
+    }
+    public List<ShopQuestionView> adminQuestions() { return get(client::adminQuestions); }
+    public ShopQuestionView replyQuestion(UUID id, String reply) {
+        return mutate(token -> client.replyQuestion(token, id, reply));
+    }
+    public List<CheckoutSheetView> adminCheckoutSheets() { return get(client::adminCheckoutSheets); }
+    public List<SavedProductView> savedProducts() { return get(client::savedProducts); }
+    public SavedProductView saveProduct(UUID productId) {
+        return mutate(token -> client.saveProduct(token, productId));
+    }
+    public void removeSavedProduct(UUID productId) {
+        mutate(token -> { client.removeSavedProduct(token, productId); return null; });
+    }
+    public ClosureView addClosure(java.time.LocalDate date, String reason) {
+        return mutate(t -> client.addClosure(t, date, reason));
+    }
+    public void removeClosure(java.time.LocalDate date) {
+        mutate(t -> { client.removeClosure(t, date); return null; });
+    }
     public TaxRateView taxRate() { return get(client::taxRate); }
     public List<TaxRateChangeView> taxRateHistory() { return get(client::taxRateHistory); }
     public InvoiceCopyPageView invoiceCopies() { return get(client::invoiceCopies); }

@@ -24,6 +24,12 @@ public class CreateOrderRequest {
     @Schema(description = "Ship-to address owned by the ordering user")
     private UUID addressId;
 
+    @Schema(description = "Return window to copy onto this order. Omitted means 30 days.")
+    private Integer returnDays;
+
+    @Schema(description = "Courier note for the handoff. Storing it never changes the charge.")
+    private String courierNote;
+
     public CreateOrderRequest(List<OrderItemRequest> items) {
         this.items = items;
     }

@@ -4,6 +4,7 @@ import com.orderprocessing.webui.client.AuthenticatedPlatformClient;
 import com.orderprocessing.webui.dto.AddressView;
 import com.orderprocessing.webui.dto.CartView;
 import com.orderprocessing.webui.dto.OrderView;
+import com.orderprocessing.webui.dto.ShopWindowView;
 import com.orderprocessing.webui.dto.WalletBalanceView;
 import com.orderprocessing.webui.money.CheckoutCharge;
 import com.orderprocessing.webui.money.CheckoutReview;
@@ -33,15 +34,18 @@ public class CheckoutController {
     private static final String REVIEWED_ADDRESS = CheckoutController.class.getName() + ".REVIEWED_ADDRESS";
     private final CartService cartService;
     private final AuthenticatedPlatformClient client;
+    private final com.orderprocessing.webui.client.PublicStoreClient shop;
     private final int taxRateBps;
 
     public CheckoutController(CartService cartService, AuthenticatedPlatformClient client,
+                              com.orderprocessing.webui.client.PublicStoreClient shop,
                               @Value("${shop.tax-rate-bps:0}") int taxRateBps) {
         if (taxRateBps < 0 || taxRateBps > CheckoutCharge.MAX_BPS) {
             throw new IllegalArgumentException("shop.tax-rate-bps must be between 0 and 10000");
         }
         this.cartService = cartService;
         this.client = client;
+        this.shop = shop;
         this.taxRateBps = taxRateBps;
     }
 
@@ -49,6 +53,10 @@ public class CheckoutController {
     public String review(HttpSession session, Model model, RedirectAttributes redirect) {
         Map<UUID, Integer> quantities = cartService.checkoutSnapshot(session);
         if (quantities.isEmpty()) { redirect.addFlashAttribute("warning", "Your cart is empty"); return "redirect:/app/cart"; }
+        if (!shopOpen()) {
+            redirect.addFlashAttribute("warning", "The shop is closed today. Nothing was charged.");
+            return "redirect:/shop";
+        }
         CartView quote = client.quote(quantities);
         List<AddressView> addresses = addresses();
         UUID selectedAddressId = selected(addresses);
@@ -71,12 +79,14 @@ public class CheckoutController {
         model.addAttribute("walletShort", review.shortBalance());
         model.addAttribute("shortfall", CheckoutShortfall.rials(
                 review.charge().chargedMinor(), balance == null ? null : balance.available()));
+        model.addAttribute("sheet", checkoutSheet(quote, balance, ""));
         return "checkout/review";
     }
 
     @PostMapping
     public String create(@RequestParam String idempotencyKey,
                          @RequestParam(required = false) UUID addressId,
+                         @RequestParam(required = false) String courierNote,
                          HttpSession session, RedirectAttributes redirect) {
         Object expected = session.getAttribute(KEY);
         if (expected == null || !expected.equals(idempotencyKey)) {
@@ -88,6 +98,11 @@ public class CheckoutController {
         if (quantities.isEmpty()) {
             clearCheckoutAttempt(session);
             return "redirect:/app/cart";
+        }
+        if (!shopOpen()) {
+            clearCheckoutAttempt(session);
+            redirect.addFlashAttribute("warning", "The shop is closed today. Nothing was charged.");
+            return "redirect:/shop";
         }
         if (!(session.getAttribute(REVIEWED_CART) instanceof Map<?, ?> reviewed)
                 || !reviewed.equals(quantities)) {
@@ -111,9 +126,34 @@ public class CheckoutController {
             redirect.addFlashAttribute("warning", "Wallet balance is not enough for this order. Your cart was kept.");
             return "redirect:/app/cart";
         }
+        ShopWindowView rules = shopRules();
+        if (rules != null && com.orderprocessing.webui.shop.OrderFloor.below(charge.goodsMinor(), rules.minOrderRials())) {
+            redirect.addFlashAttribute("warning", "This order is below the shop minimum. Nothing was charged.");
+            return "redirect:/app/cart";
+        }
+        if (rules != null && quantities.values().stream().anyMatch(qty -> com.orderprocessing.webui.shop.UnitCap.over(qty, rules.maxUnits()))) {
+            redirect.addFlashAttribute("warning", "A line is over the shop quantity cap. Nothing was charged.");
+            return "redirect:/app/cart";
+        }
+        String note = courierNote == null ? "" : courierNote;
+        if (!note.isBlank()) {
+            try {
+                saveCheckoutSheet(quote, balance, note);
+            } catch (BackendClientException exception) {
+                if (exception.getStatus().value() == 400) {
+                    redirect.addFlashAttribute("warning", "The courier note was refused. Nothing was charged.");
+                    return "redirect:/app/checkout";
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
         OrderView order;
         try {
-            order = client.createOrder(quantities, addressId, idempotencyKey);
+            if (note.isBlank()) {
+                order = client.createOrder(quantities, addressId, idempotencyKey, copiedReturnDays());
+            } else {
+                order = client.createOrder(quantities, addressId, idempotencyKey, copiedReturnDays(), note);
+            }
         } catch (BackendClientException exception) {
             if ("INSUFFICIENT_FUNDS".equals(exception.getCode()) || "WALLET_NOT_FOUND".equals(exception.getCode())) {
                 redirect.addFlashAttribute("warning",
@@ -138,7 +178,7 @@ public class CheckoutController {
             redirect.addFlashAttribute("warning", "Wallet charged. Choose a ship-to address, then place the order.");
             return "redirect:/app/checkout";
         }
-        return create(idempotencyKey, addressId, session, redirect);
+        return create(idempotencyKey, addressId, "", session, redirect);
     }
 
     /**
@@ -176,5 +216,66 @@ public class CheckoutController {
         session.removeAttribute(KEY);
         session.removeAttribute(REVIEWED_CART);
         session.removeAttribute(REVIEWED_ADDRESS);
+    }
+
+    private com.orderprocessing.webui.dto.CheckoutSheetView checkoutSheet(CartView quote, WalletBalanceView balance,
+                                                                               String courierNote) {
+        try {
+            return saveCheckoutSheet(quote, balance, courierNote);
+        } catch (RuntimeException exception) {
+            return null;
+        }
+    }
+
+    private com.orderprocessing.webui.dto.CheckoutSheetView saveCheckoutSheet(CartView quote, WalletBalanceView balance,
+                                                                             String courierNote) {
+            ShopWindowView rules = shopRules();
+            java.util.ArrayList<java.util.Map<String, Object>> lines = new java.util.ArrayList<>();
+            for (com.orderprocessing.webui.dto.QuoteItemView item : quote.items()) {
+                com.orderprocessing.webui.dto.ProductView product = client.product(item.productId());
+                java.util.Map<String, Object> line = new LinkedHashMap<>();
+                line.put("productId", item.productId());
+                line.put("name", item.name());
+                line.put("unitRials", item.unitPrice().longValue());
+                line.put("quantity", item.requestedQuantity());
+                line.put("available", item.availableQuantity());
+                line.put("active", item.active());
+                line.put("pictured", product.pictureId() != null);
+                lines.add(line);
+            }
+            java.util.Map<String, Object> body = new LinkedHashMap<>();
+            body.put("lines", lines);
+            body.put("rateBps", taxRateBps);
+            body.put("availableRials", balance == null ? null : balance.available());
+            body.put("shopOpen", shopOpen());
+            body.put("minimumRials", rules == null ? 0L : rules.minOrderRials());
+            body.put("maxUnits", rules == null ? 0 : rules.maxUnits());
+            body.put("browserRials", 0L);
+            body.put("courierNote", courierNote == null ? "" : courierNote);
+            return client.saveCheckoutSheet(body);
+    }
+
+    private boolean shopOpen() {
+        try {
+            com.orderprocessing.webui.dto.ShopWindowView window = shop.window();
+            return com.orderprocessing.webui.shop.ShopDay.openToday(
+                    window == null ? null : window.openDays(),
+                    window == null ? java.util.List.of() : window.closures());
+        } catch (org.springframework.web.client.RestClientException exception) {
+            return false;
+        }
+    }
+
+    private Integer copiedReturnDays() {
+        ShopWindowView window = shopRules();
+        return window == null ? 30 : window.returnDays();
+    }
+
+    private ShopWindowView shopRules() {
+        try {
+            return shop.window();
+        } catch (org.springframework.web.client.RestClientException exception) {
+            return null;
+        }
     }
 }

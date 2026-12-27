@@ -42,6 +42,18 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 36 | [[Fulfillment gaps]] | An administrator reads open orders missing a street or a city. The read does not ship. |
 | 37 | [[Operator readiness]] | An administrator reads the gap counts together. The page does not move money and does not claim a launch. |
 | 38 | [[Operator desks]] | The sidebar and the desk map list the reads. Opening the map does not move money, receive stock, or ship. |
+| 39 | [[Public shelf]] | The public shop shows active products and the merchant notice. Buying still requires a sign-in. A ranking claim is refused. |
+| 40 | [[Shop hours]] | A shop names the days it takes orders and how many days a return stays open. A closed day does not charge. A product with no picture stays off the public shelf. |
+| 41 | [[Return snapshot]] | Checkout copies the return window onto the order. A later shop edit does not rewrite it. Delivery records the time once. A closed window does not refund. |
+| 42 | [[Order rules]] | A shop may set a minimum goods amount and a maximum units-per-line. Zero turns the rule off. A short cart or an over-cap line is not charged. Customer prices are shown in rials. |
+| 43 | [[Buy again]] | A past order can return pictured, in-stock lines to the cart. A missing picture is skipped. Nothing is charged. The wallet page names each entry and does not post one. |
+| 44 | [[Checkout sheet]] | Checkout stores the rial sheet the shopper was shown. A short wallet, a closed day, a bare product, or a short cart cannot be placed. Saving the sheet does not charge. The order page prints a receipt that does not change the order. |
+| 45 | [[Courier note]] | Checkout can store a courier note. A card-like note is refused. The order keeps the note it stored. The receipt, packing slip, and delivery sheet show it and do not charge. |
+| 46 | [[Closure dates]] | An administrator records a date the shop takes no orders. That date does not charge, even on an open weekday. Reading the list does not charge. |
+| 47 | [[Price journal]] | An administrator reads price changes newest first. The same price writes nothing. Reading does not change the price. An order is not rewritten. |
+| 48 | [[Shop questions]] | A customer leaves a question once per client token. An administrator replies once. The reply does not change the order or the wallet. |
+| 49 | [[Saved shelf]] | A customer saves a pictured active product without charging. Saving does not add it to the cart. Reading does not save inventory. |
+| 50 | [[Checkout sheet desk]] | An administrator reads saved checkout sheets newest first. Reading does not place an order and does not charge. |
 
 ## Already written inside the money track
 

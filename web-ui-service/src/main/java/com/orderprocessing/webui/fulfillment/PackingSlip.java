@@ -6,9 +6,14 @@ import com.orderprocessing.webui.dto.OrderView;
 import java.util.List;
 import java.util.UUID;
 
-public record PackingSlip(UUID orderId, List<Line> lines, ShipSnapshot shipTo) {
+public record PackingSlip(UUID orderId, List<Line> lines, ShipSnapshot shipTo, String courierNote) {
     public PackingSlip {
         lines = lines == null ? List.of() : List.copyOf(lines);
+        courierNote = courierNote == null ? "" : courierNote;
+    }
+
+    public PackingSlip(UUID orderId, List<Line> lines, ShipSnapshot shipTo) {
+        this(orderId, lines, shipTo, "");
     }
 
     public record Line(String name, int quantity) {
@@ -24,7 +29,7 @@ public record PackingSlip(UUID orderId, List<Line> lines, ShipSnapshot shipTo) {
         List<Line> lines = order.items().stream()
                 .map(item -> new Line(item.productName(), item.quantity()))
                 .toList();
-        return new PackingSlip(order.id(), lines, ShipSnapshot.from(order));
+        return new PackingSlip(order.id(), lines, ShipSnapshot.from(order), order.courierNote());
     }
 
     public int unitCount() {

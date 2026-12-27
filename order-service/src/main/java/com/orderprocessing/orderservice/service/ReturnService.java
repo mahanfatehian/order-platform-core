@@ -18,6 +18,8 @@ import com.orderprocessing.orderservice.model.OrderReturn;
 import com.orderprocessing.orderservice.model.ReturnStatus;
 import com.orderprocessing.orderservice.repository.OrderRepository;
 import com.orderprocessing.orderservice.repository.OutboxEventRepository;
+import com.orderprocessing.orderservice.returns.ReturnSnapshot;
+import com.orderprocessing.orderservice.returns.ReturnWindow;
 import com.orderprocessing.orderservice.repository.OrderReturnRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -89,6 +91,10 @@ public class ReturnService {
         }
         if (order.getStatus() != Order.Status.DELIVERED) {
             throw new ReturnNotAllowedException("Return requires a delivered order");
+        }
+        int window = order.getReturnDaysSnapshot() == null ? ReturnSnapshot.DEFAULT : order.getReturnDaysSnapshot();
+        if (!ReturnSnapshot.takesReturn(window) || !ReturnWindow.open(order.getDeliveredAt(), Instant.now(), window)) {
+            throw new ReturnNotAllowedException("The return window stored on this order is closed");
         }
         if (returns.findByOrderId(orderId).isPresent()) {
             throw new ReturnNotAllowedException("This order already has a return");

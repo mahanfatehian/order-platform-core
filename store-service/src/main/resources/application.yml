@@ -79,6 +79,7 @@ app:
         - /actuator/health
         - /actuator/health/**
         - /actuator/prometheus
+        - /api/store/public/**
     store-internal:
       api-key: ${STORE_SERVICE_INTERNAL_API_KEY}
 

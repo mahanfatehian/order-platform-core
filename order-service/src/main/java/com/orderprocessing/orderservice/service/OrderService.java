@@ -1,5 +1,7 @@
 package com.orderprocessing.orderservice.service;
 
+import com.orderprocessing.orderservice.sheet.CourierNote;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.orderprocessing.kafkacommon.KafkaEventRegistry;
@@ -23,6 +25,7 @@ import com.orderprocessing.orderservice.dto.CreateOrderRequest;
 import com.orderprocessing.orderservice.dto.OrderItemRequest;
 import com.orderprocessing.orderservice.dto.OrderItemResponse;
 import com.orderprocessing.orderservice.dto.OrderResponse;
+import com.orderprocessing.orderservice.returns.ReturnSnapshot;
 import com.orderprocessing.orderservice.dto.OrderStatusHistoryResponse;
 import com.orderprocessing.orderservice.dto.PageResponse;
 import com.orderprocessing.orderservice.dto.ReconciliationRow;
@@ -172,9 +175,10 @@ public class OrderService {
         Map<UUID, Integer> quantities = normalizeItems(request.getItems());
         Optional<Order> existing = findIdempotentOrder(userId, normalizedKey);
         if (existing.isPresent()) {
-            return replayOrConflict(existing.get(), quantities);
+            return replayOrConflict(existing.get(), quantities, ReturnSnapshot.clean(request.getReturnDays()));
         }
         AddressBookClient.ShipToAddress shipTo = requireShipTo(userId, request.getAddressId());
+        String courierNote = CourierNote.clean(request.getCourierNote());
 
         StoreQuoteResponse quote = loadAuthoritativeQuote(quantities);
         Map<UUID, StoreQuoteItemResponse> quoteByProduct = validateQuote(quantities, quote);
@@ -189,7 +193,8 @@ public class OrderService {
                 userId, orderId, minor, holdKey, normalizedCorrelationId);
         return Objects.requireNonNull(orderTransactions.execute(status ->
                 persistQuotedOrder(userId, quantities, quoteByProduct, normalizedKey, normalizedCorrelationId,
-                        orderId, hold, shipTo, tax.rateBps(), taxMinor)));
+                        orderId, hold, shipTo, tax.rateBps(), taxMinor,
+                        ReturnSnapshot.clean(request.getReturnDays()), courierNote)));
     }
 
     private AddressBookClient.ShipToAddress requireShipTo(UUID userId, UUID addressId) {
@@ -218,12 +223,14 @@ public class OrderService {
                                               WalletLedgerClient.HoldPlaced hold,
                                               AddressBookClient.ShipToAddress shipTo,
                                               int taxRateBps,
-                                              long taxMinor) {
+                                              long taxMinor,
+                                              int returnDays,
+                                              String courierNote) {
         if (normalizedKey != null) {
             orderRepository.acquireIdempotencyLock(userId + ":" + normalizedKey);
             Optional<Order> existing = findIdempotentOrder(userId, normalizedKey);
             if (existing.isPresent()) {
-                return replayOrConflict(existing.get(), quantities);
+                return replayOrConflict(existing.get(), quantities, returnDays);
             }
         }
 
@@ -237,6 +244,8 @@ public class OrderService {
         order.setWalletHoldId(hold.holdId());
         order.setWalletAmountMinor(hold.amountMinor());
         copyShipTo(order, shipTo);
+        order.setReturnDaysSnapshot(returnDays);
+        order.setCourierNote(courierNote == null ? "" : courierNote);
         order.setCreatedAt(now);
         order.setUpdatedAt(now);
 
@@ -637,10 +646,11 @@ public class OrderService {
         return orderRepository.findByUserIdAndIdempotencyKeyWithItems(userId, normalizedKey);
     }
 
-    private OrderResponse replayOrConflict(Order existing, Map<UUID, Integer> quantities) {
+    private OrderResponse replayOrConflict(Order existing, Map<UUID, Integer> quantities, int returnDays) {
         Map<UUID, Integer> storedQuantities = existing.getItems().stream().collect(Collectors.toMap(
                 OrderItem::getProductId, OrderItem::getQuantity, Math::addExact, LinkedHashMap::new));
-        if (!storedQuantities.equals(quantities)) {
+        if (!storedQuantities.equals(quantities)
+                || (existing.getReturnDaysSnapshot() != null && existing.getReturnDaysSnapshot() != returnDays)) {
             throw new IdempotencyConflictException(
                     "Order was already created with a different order payload for this idempotency key");
         }
@@ -741,6 +751,9 @@ public class OrderService {
 
         order.setStatus(nextStatus);
         order.setUpdatedAt(occurredAt);
+        if (nextStatus == Order.Status.DELIVERED && order.getDeliveredAt() == null) {
+            order.setDeliveredAt(occurredAt);
+        }
         orderRepository.save(order);
         recordHistory(order, event, expectedStatus, nextStatus, actorUserId, actorRole, reason);
         addOutbox(orderId, kafkaTopicNames.orderEvents(), event);
@@ -900,6 +913,9 @@ public class OrderService {
                 .shipPostalCode(order.getShipPostalCode())
                 .shipPhone(order.getShipPhone())
                 .shipCountry(order.getShipCountry())
+                .returnDaysSnapshot(order.getReturnDaysSnapshot() == null ? 30 : order.getReturnDaysSnapshot())
+                .deliveredAt(order.getDeliveredAt())
+                .courierNote(order.getCourierNote() == null ? "" : order.getCourierNote())
                 .build();
     }
 

@@ -62,6 +62,15 @@ class ReturnServiceTest {
     }
 
     @Test
+    void aZeroWindowCopiedOntoTheOrderIsRefused() {
+        Order order = delivered();
+        order.setReturnDaysSnapshot(0);
+        assertThatThrownBy(() -> service.request(order.getId(), owner))
+                .isInstanceOf(ReturnNotAllowedException.class);
+        verify(wallet, never()).refundCapture(any(), any(), any());
+    }
+
+    @Test
     void aShippedOrderCannotBeReturned() {
         Order order = delivered();
         order.setStatus(Order.Status.SHIPPED);
@@ -149,6 +158,8 @@ class ReturnServiceTest {
         order.setId(UUID.randomUUID());
         order.setUserId(owner);
         order.setStatus(Order.Status.DELIVERED);
+        order.setReturnDaysSnapshot(30);
+        order.setDeliveredAt(Instant.now());
         order.setTotalAmount(BigDecimal.TEN);
         order.setItems(new ArrayList<>());
         order.setCreatedAt(Instant.now());

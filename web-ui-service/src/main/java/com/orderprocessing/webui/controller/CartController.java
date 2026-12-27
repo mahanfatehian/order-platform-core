@@ -35,8 +35,10 @@ public class CartController {
                       RedirectAttributes redirect) {
         if (!binding.hasErrors()) {
             ProductView product = client.product(productId);
-            if (!product.active()) {
-                binding.reject("unavailable", "This product is not active");
+            String refusal = com.orderprocessing.webui.shop.ShelfBuy.refusal(
+                    product.active(), product.pictureId(), quantityForm.getQuantity(), product.availableQuantity());
+            if (refusal != null) {
+                binding.reject("unavailable", refusal);
             }
         }
         if (!binding.hasErrors() && overQuantityLimit(quantityForm.getQuantity())) {

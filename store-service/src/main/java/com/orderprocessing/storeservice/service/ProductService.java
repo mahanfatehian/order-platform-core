@@ -10,18 +10,23 @@ import com.orderprocessing.storeservice.exception.CatalogRuleException;
 import com.orderprocessing.storeservice.exception.DuplicateResourceException;
 import com.orderprocessing.storeservice.exception.ResourceNotFoundException;
 import com.orderprocessing.storeservice.model.Inventory;
+import com.orderprocessing.storeservice.model.PriceChange;
 import com.orderprocessing.storeservice.model.Product;
 import com.orderprocessing.storeservice.model.ProductCategory;
 import com.orderprocessing.storeservice.repository.InventoryRepository;
+import com.orderprocessing.storeservice.repository.PriceChangeRepository;
 import com.orderprocessing.storeservice.repository.ProductCategoryRepository;
 import com.orderprocessing.storeservice.repository.ProductPictureRepository;
 import com.orderprocessing.storeservice.repository.ProductRepository;
+import com.orderprocessing.storeservice.shop.PriceChangeNote;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -37,13 +42,22 @@ public class ProductService {
     private final InventoryRepository inventoryRepository;
     private final ProductCategoryRepository categoryRepository;
     private final ProductPictureRepository pictureRepository;
+    private final PriceChangeRepository priceChangeRepository;
 
     public ProductService(ProductRepository productRepository, InventoryRepository inventoryRepository,
                           ProductCategoryRepository categoryRepository, ProductPictureRepository pictureRepository) {
+        this(productRepository, inventoryRepository, categoryRepository, pictureRepository, null);
+    }
+
+    @Autowired
+    public ProductService(ProductRepository productRepository, InventoryRepository inventoryRepository,
+                          ProductCategoryRepository categoryRepository, ProductPictureRepository pictureRepository,
+                          PriceChangeRepository priceChangeRepository) {
         this.productRepository = productRepository;
         this.inventoryRepository = inventoryRepository;
         this.categoryRepository = categoryRepository;
         this.pictureRepository = pictureRepository;
+        this.priceChangeRepository = priceChangeRepository;
     }
 
     @Transactional(readOnly = true)
@@ -86,6 +100,7 @@ public class ProductService {
         Product product = new Product();
         product.setId(UUID.randomUUID());
         apply(product, request, sku);
+        product.setPrice(request.getPrice());
         boolean active = request.getActive() == null || request.getActive();
         requirePictureWhenActive(product.getId(), active);
         product.setActive(active);
@@ -107,13 +122,32 @@ public class ProductService {
         Product product = findProduct(id);
         String sku = normalizeSku(request.getSku());
         assertSkuAvailable(sku, id);
+        BigDecimal previousPrice = product.getPrice();
+        BigDecimal nextPrice = request.getPrice();
         apply(product, request, sku);
         boolean active = request.getActive() == null ? product.isActive() : request.getActive();
         requirePictureWhenActive(product.getId(), active);
+        if (PriceChangeNote.changed(previousPrice, nextPrice)) {
+            recordPriceChange(product.getId(), previousPrice, nextPrice);
+        }
+        product.setPrice(nextPrice);
         product.setActive(active);
         product.setUpdatedAt(Instant.now());
         productRepository.save(product);
         return toDto(product, inventoryRepository.findById(id).orElse(null), firstPicture(id));
+    }
+
+    private void recordPriceChange(UUID productId, BigDecimal previousPrice, BigDecimal nextPrice) {
+        if (priceChangeRepository == null) {
+            return;
+        }
+        PriceChange change = new PriceChange();
+        change.setId(UUID.randomUUID());
+        change.setProductId(productId);
+        change.setOldPrice(previousPrice);
+        change.setNewPrice(nextPrice);
+        change.setChangedAt(Instant.now());
+        priceChangeRepository.save(change);
     }
 
     @Transactional
@@ -159,7 +193,6 @@ public class ProductService {
         product.setName(request.getName().trim());
         product.setDescription(request.getDescription() == null ? null : request.getDescription().trim());
         product.setSku(sku);
-        product.setPrice(request.getPrice());
         product.setCategory(category(request.getCategoryId()));
     }
 
