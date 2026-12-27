@@ -18,6 +18,7 @@ public final class OperatorNav {
                 link("/admin/closures", "Closures", "Reading the list does not charge. A closure is not a launch."),
                 link("/admin/price-journal", "Price journal", "Reading does not change the price."),
                 link("/admin/questions", "Questions", "A reply does not change the order or the wallet."),
+                link("/admin/checkout-sheets", "Checkout sheets", "Reading does not place an order and does not charge."),
                 link("/admin/readiness", "Readiness", "A clear count is not a launch."));
     }
 

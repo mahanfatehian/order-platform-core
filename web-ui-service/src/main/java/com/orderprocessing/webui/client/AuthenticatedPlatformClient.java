@@ -88,6 +88,7 @@ public class AuthenticatedPlatformClient {
     public ShopQuestionView replyQuestion(UUID id, String reply) {
         return mutate(token -> client.replyQuestion(token, id, reply));
     }
+    public List<CheckoutSheetView> adminCheckoutSheets() { return get(client::adminCheckoutSheets); }
     public List<SavedProductView> savedProducts() { return get(client::savedProducts); }
     public SavedProductView saveProduct(UUID productId) {
         return mutate(token -> client.saveProduct(token, productId));

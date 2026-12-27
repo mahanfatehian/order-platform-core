@@ -76,6 +76,17 @@ public class CheckoutSheetService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<CheckoutSheetResponse> adminQueue() {
+        List<CheckoutSheetRecord> rows = sheets.findTop50ByOrderByCreatedAtDesc();
+        if (rows == null || rows.isEmpty()) {
+            return List.of();
+        }
+        return rows.stream()
+                .map(record -> toResponse(record, storedLines(record.getId()), split(record.getNotes()), storedText(record)))
+                .toList();
+    }
+
     private List<CheckoutSheet.LineOut> storedLines(UUID sheetId) {
         return lines.findBySheetId(sheetId).stream()
                 .map(row -> new CheckoutSheet.LineOut(row.getProductId(), row.getName(), row.getQuantity(),

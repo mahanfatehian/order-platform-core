@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Read-only</p>
+            <h1>Checkout sheets</h1>
+            <p>Reading a sheet does not place the order and does not charge.</p>
+        </div>
+    </header>
+
+    <section class="surface table-responsive" id="checkout-sheet-desk">
+        <p th:if="${sheets.isEmpty()}" id="checkout-sheet-desk-empty">No checkout sheet is stored.</p>
+        <table class="table data-table" th:if="${!sheets.isEmpty()}">
+            <thead>
+            <tr><th>Created</th><th>Goods</th><th>Tax</th><th>Charged</th><th>May be placed</th><th>Courier note</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="sheet : ${sheets}">
+                <td th:text="${#temporals.format(sheet.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+                <td th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(sheet.goodsRials())}">0 rials</td>
+                <td th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(sheet.taxRials())}">0 rials</td>
+                <td th:text="${T(com.orderprocessing.webui.shop.RialPrice).format(sheet.chargedRials())}">0 rials</td>
+                <td th:text="${sheet.mayPlace()} ? 'Yes' : 'No'">No</td>
+                <td>
+                    <span th:if="${!#strings.isEmpty(sheet.courierNote())}" th:text="${sheet.courierNote()}">note</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

@@ -199,6 +199,12 @@ public class PlatformClient {
                 .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(CheckoutSheetView.class);
     }
 
+    public List<CheckoutSheetView> adminCheckoutSheets(String token) {
+        return orders.get().uri("/api/orders/admin/checkout-sheets")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
     public List<SavedProductView> savedProducts(String token) {
         return store.get().uri("/api/store/me/saved")
                 .headers(headers -> bearer(headers, token)).retrieve()
