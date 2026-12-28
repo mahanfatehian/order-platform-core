@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Packing</p>
+            <h1>Pack notes</h1>
+            <p>Saving a note does not pack, ship, or charge. A note is stored once, and only while the order is confirmed or packaged.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <form class="row g-3" th:action="@{/admin/warehouse/pack-notes}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="col-md-5">
+                <label class="form-label" for="pack-order">Order id</label>
+                <input id="pack-order" class="form-control" name="orderId" required>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="pack-note">Note</label>
+                <input id="pack-note" class="form-control" name="note" maxlength="240" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Save</button>
+            </div>
+        </form>
+    </section>
+    <section class="surface table-responsive mt-3" id="pack-note-list">
+        <p th:if="${notes.isEmpty()}" id="pack-note-empty">No pack note is saved.</p>
+        <table class="table data-table" th:if="${!notes.isEmpty()}">
+            <thead><tr><th>Order</th><th>Status</th><th>Note</th><th>Saved</th></tr></thead>
+            <tbody>
+            <tr th:each="note : ${notes}">
+                <td class="mono" th:text="${note.orderId()}">order</td>
+                <td th:text="${note.orderStatus()}">CONFIRMED</td>
+                <td th:text="${note.note()}">This side up</td>
+                <td th:text="${#temporals.format(note.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

@@ -19,6 +19,9 @@ public final class OperatorNav {
                 link("/admin/price-journal", "Price journal", "Reading does not change the price."),
                 link("/admin/questions", "Questions", "A reply does not change the order or the wallet."),
                 link("/admin/checkout-sheets", "Checkout sheets", "Reading does not place an order and does not charge."),
+                link("/admin/restock-watches", "Restock watches", "Reading does not receive stock."),
+                link("/admin/shelf-places", "Shelf places", "Reading does not change quantity."),
+                link("/admin/care-lines", "Care lines", "Saving does not change the price."),
                 link("/admin/readiness", "Readiness", "A clear count is not a launch."));
     }
 
@@ -26,7 +29,8 @@ public final class OperatorNav {
         return List.of(
                 link("/account/invoices", "Invoices", "These copies do not issue and do not move money."),
                 link("/account/questions", "Questions", "Asking does not charge the wallet."),
-                link("/account/saved", "Saved", "Saving does not charge and does not add the product to the cart."));
+                link("/account/saved", "Saved", "Saving does not charge and does not add the product to the cart."),
+                link("/account/restock", "Restock", "Watching does not receive stock and does not charge."));
     }
 
     private static OperatorLink link(String path, String label, String rule) {

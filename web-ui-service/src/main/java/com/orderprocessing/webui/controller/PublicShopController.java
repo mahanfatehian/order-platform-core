@@ -77,6 +77,7 @@ public class PublicShopController {
     public String product(@PathVariable UUID id, Model model) {
         PublicProductView product = store.product(id);
         model.addAttribute("product", product);
+        model.addAttribute("care", store.care(id));
         model.addAttribute("buyHref", ShopFront.buyHref());
         return "shop/product";
     }
