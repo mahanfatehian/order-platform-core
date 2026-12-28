@@ -54,6 +54,11 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 48 | [[Shop questions]] | A customer leaves a question once per client token. An administrator replies once. The reply does not change the order or the wallet. |
 | 49 | [[Saved shelf]] | A customer saves a pictured active product without charging. Saving does not add it to the cart. Reading does not save inventory. |
 | 50 | [[Checkout sheet desk]] | An administrator reads saved checkout sheets newest first. Reading does not place an order and does not charge. |
+| 51 | [[Restock watch]] | A signed-in customer watches a pictured out-of-stock product once. Watching does not receive stock or charge. Reading the queue does not receive stock. |
+| 52 | [[Shelf place]] | An administrator stores a bin code. The same code writes nothing. A price word is refused. Reading does not change quantity. |
+| 53 | [[Care line]] | An administrator stores how to keep a product. A card number is refused. A hidden product is not shown. Reading does not change the price. |
+| 54 | [[Pack note]] | Warehouse stores one note on a confirmed or packaged order. The same note writes nothing. Storing it does not pack, ship, or charge. |
+| 55 | [[Delivery attempt]] | Delivery records an attempt on a shipped order, at most three. Recording does not change status and does not charge. |
 
 ## Already written inside the money track
 
