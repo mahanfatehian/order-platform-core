@@ -1,6 +1,7 @@
 package com.orderprocessing.webui.client;
 
 import com.orderprocessing.webui.config.WebUiProperties;
+import com.orderprocessing.webui.dto.CareLineView;
 import com.orderprocessing.webui.dto.PublicProductView;
 import com.orderprocessing.webui.dto.PublicShelfView;
 import com.orderprocessing.webui.dto.ShopWindowView;
@@ -39,6 +40,12 @@ public class PublicStoreClient {
 
     public PublicProductView product(UUID id) {
         return store.get().uri("/api/store/public/products/{id}", id).retrieve().body(PublicProductView.class);
+    }
+
+    public CareLineView care(UUID id) {
+        CareLineView body = store.get().uri("/api/store/public/products/{id}/care", id)
+                .retrieve().body(CareLineView.class);
+        return body == null ? new CareLineView(id, "") : body;
     }
 
     public byte[] picture(UUID productId, UUID pictureId) {

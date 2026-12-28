@@ -9,5 +9,12 @@
             <button class="btn btn-outline-primary" type="submit">Save for later</button>
             <div class="form-text">Saving does not charge the wallet and does not add this product to the cart.</div>
         </form>
+        <form sec:authorize="isAuthenticated()" th:if="${!product.inStock() and product.pictureId() != null}" class="mt-3" th:action="@{/account/restock}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="productId" th:value="${product.id()}">
+            <button class="btn btn-outline-secondary" type="submit">Watch for restock</button>
+            <div class="form-text">Watching does not receive stock and does not charge the wallet.</div>
+        </form>
+        <p id="care-line" th:if="${care != null and !#strings.isEmpty(care.line())}">Care: <span th:text="${care.line()}">Wipe dry</span>. This line does not change the price.</p>
     </aside></div></div>
 </section></html>
