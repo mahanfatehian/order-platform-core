@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Warehouse bins</p>
+            <h1>Shelf places</h1>
+            <p>A shelf place is not a price. Reading or saving the list does not change quantity.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <h2>Set a place</h2>
+        <form class="row g-3" th:action="@{/admin/shelf-places}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="col-md-5">
+                <label class="form-label" for="place-product">Product id</label>
+                <input id="place-product" class="form-control" name="productId" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="place-code">Code</label>
+                <input id="place-code" class="form-control" name="code" maxlength="16" required>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Save place</button>
+            </div>
+        </form>
+    </section>
+    <section class="surface table-responsive mt-3" id="shelf-place-list">
+        <p th:if="${places.isEmpty()}" id="shelf-place-empty">No shelf place is saved.</p>
+        <table class="table data-table" th:if="${!places.isEmpty()}">
+            <thead><tr><th>Product</th><th>Code</th><th>Updated</th></tr></thead>
+            <tbody>
+            <tr th:each="place : ${places}">
+                <td>
+                    <span th:text="${place.name()}">Lamp</span>
+                    <span class="mono d-block muted" th:text="${place.productId()}">id</span>
+                </td>
+                <td class="mono" th:text="${place.code()}">A-14</td>
+                <td th:text="${#temporals.format(place.updatedAt(),'MMM d, yyyy HH:mm')}">date</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
