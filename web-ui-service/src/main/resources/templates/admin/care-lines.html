@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">How to keep it</p>
+            <h1>Care line</h1>
+            <p>A care line is not a price. Saving it does not change the price. A card number is refused.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <form class="row g-3" method="get" th:action="@{/admin/care-lines}">
+            <div class="col-md-8">
+                <label class="form-label" for="care-lookup">Product id</label>
+                <input id="care-lookup" class="form-control" name="productId" th:value="${productId}" required>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button class="btn btn-outline-primary w-100" type="submit">Read</button>
+            </div>
+        </form>
+        <form class="row g-3 mt-2" th:action="@{/admin/care-lines}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="productId" th:value="${productId}">
+            <div class="col-12">
+                <label class="form-label" for="care-line">Care line</label>
+                <textarea id="care-line" class="form-control" name="line" maxlength="200" rows="3"
+                          th:text="${care.line()}">Wipe dry</textarea>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary" type="submit" th:disabled="${productId == null}">Save care line</button>
+                <p class="form-text">Leave the line empty to clear it. Clearing does not change the price.</p>
+            </div>
+        </form>
+    </section>
+</section>
+</html>

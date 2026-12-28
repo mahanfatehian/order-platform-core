@@ -225,6 +225,92 @@ public class PlatformClient {
                 .retrieve().toBodilessEntity();
     }
 
+    public List<RestockWatchView> restockWatches(String token) {
+        return store.get().uri("/api/store/me/restock-watches")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public RestockWatchView watchRestock(String token, UUID productId) {
+        return store.post().uri("/api/store/me/restock-watches")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("productId", productId))
+                .retrieve().body(RestockWatchView.class);
+    }
+
+    public void removeRestockWatch(String token, UUID productId) {
+        store.delete().uri("/api/store/me/restock-watches/{productId}", productId)
+                .headers(headers -> bearer(headers, token))
+                .retrieve().toBodilessEntity();
+    }
+
+    public List<RestockWatchView> adminRestockWatches(String token) {
+        return store.get().uri("/api/store/admin/restock-watches")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public List<ShelfPlaceView> shelfPlaces(String token) {
+        return store.get().uri("/api/store/admin/shelf-places")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public ShelfPlaceView setShelfPlace(String token, UUID productId, String code) {
+        return store.put().uri("/api/store/admin/shelf-places")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("productId", productId, "code", code == null ? "" : code))
+                .retrieve().body(ShelfPlaceView.class);
+    }
+
+    public CareLineView careLine(String token, UUID productId) {
+        return store.get().uri("/api/store/admin/care-lines/{productId}", productId)
+                .headers(headers -> bearer(headers, token)).retrieve().body(CareLineView.class);
+    }
+
+    public CareLineView publicCare(UUID productId) {
+        return store.get().uri("/api/store/public/products/{id}/care", productId)
+                .retrieve().body(CareLineView.class);
+    }
+
+    public CareLineView setCareLine(String token, UUID productId, String line) {
+        return store.put().uri("/api/store/admin/care-lines")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("productId", productId, "line", line == null ? "" : line))
+                .retrieve().body(CareLineView.class);
+    }
+
+    public List<PackNoteView> packNotes(String token) {
+        return orders.get().uri("/api/orders/warehouse/pack-notes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public PackNoteView storePackNote(String token, UUID orderId, String note) {
+        return orders.post().uri("/api/orders/warehouse/pack-notes")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("orderId", orderId, "note", note == null ? "" : note))
+                .retrieve().body(PackNoteView.class);
+    }
+
+    public List<DeliveryAttemptView> deliveryAttempts(String token) {
+        return orders.get().uri("/api/orders/delivery/attempts")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public DeliveryAttemptView recordDeliveryAttempt(String token, UUID orderId, String reason) {
+        return orders.post().uri("/api/orders/delivery/attempts")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("orderId", orderId, "reason", reason == null ? "" : reason))
+                .retrieve().body(DeliveryAttemptView.class);
+    }
+
     public List<AddressView> addresses(String token) {
         List<AddressView> body = users.get().uri("/api/users/me/addresses")
                 .headers(headers -> bearer(headers, token)).retrieve()

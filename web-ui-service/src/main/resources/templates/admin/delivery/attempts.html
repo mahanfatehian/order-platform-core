@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Last mile</p>
+            <h1>Delivery attempts</h1>
+            <p>Recording an attempt does not deliver and does not charge. A shipped order keeps at most three attempts.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <form class="row g-3" th:action="@{/admin/delivery/attempts}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="col-md-5">
+                <label class="form-label" for="attempt-order">Order id</label>
+                <input id="attempt-order" class="form-control" name="orderId" required>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="attempt-reason">Reason</label>
+                <input id="attempt-reason" class="form-control" name="reason" maxlength="160" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Record</button>
+            </div>
+        </form>
+    </section>
+    <section class="surface table-responsive mt-3" id="delivery-attempt-list">
+        <p th:if="${attempts.isEmpty()}" id="delivery-attempt-empty">No delivery attempt is recorded.</p>
+        <table class="table data-table" th:if="${!attempts.isEmpty()}">
+            <thead><tr><th>When</th><th>Order</th><th>Status</th><th>Reason</th></tr></thead>
+            <tbody>
+            <tr th:each="attempt : ${attempts}">
+                <td th:text="${#temporals.format(attempt.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+                <td class="mono" th:text="${attempt.orderId()}">order</td>
+                <td th:text="${attempt.orderStatus()}">SHIPPED</td>
+                <td th:text="${attempt.reason()}">No one home</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

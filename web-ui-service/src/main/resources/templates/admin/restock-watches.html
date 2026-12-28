@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Waiting customers</p>
+            <h1>Restock watches</h1>
+            <p>Reading the list does not receive stock and does not charge.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="admin-restock-list">
+        <p th:if="${watches.isEmpty()}" id="admin-restock-empty">No restock watch is waiting.</p>
+        <table class="table data-table" th:if="${!watches.isEmpty()}">
+            <thead><tr><th>Customer</th><th>Product</th><th>Available</th><th>Watched</th></tr></thead>
+            <tbody>
+            <tr th:each="item : ${watches}">
+                <td class="mono" th:text="${item.userId()}">user</td>
+                <td>
+                    <span th:text="${item.name()}">Lamp</span>
+                    <span class="mono d-block muted" th:text="${item.productId()}">id</span>
+                </td>
+                <td th:text="${item.availableQuantity()}">0</td>
+                <td th:text="${#temporals.format(item.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
