@@ -96,6 +96,31 @@ public class AuthenticatedPlatformClient {
     public void removeSavedProduct(UUID productId) {
         mutate(token -> { client.removeSavedProduct(token, productId); return null; });
     }
+    public List<RestockWatchView> restockWatches() { return get(client::restockWatches); }
+    public RestockWatchView watchRestock(UUID productId) {
+        return mutate(token -> client.watchRestock(token, productId));
+    }
+    public void removeRestockWatch(UUID productId) {
+        mutate(token -> { client.removeRestockWatch(token, productId); return null; });
+    }
+    public List<RestockWatchView> adminRestockWatches() { return get(client::adminRestockWatches); }
+    public List<ShelfPlaceView> shelfPlaces() { return get(client::shelfPlaces); }
+    public ShelfPlaceView setShelfPlace(UUID productId, String code) {
+        return mutate(token -> client.setShelfPlace(token, productId, code));
+    }
+    public CareLineView careLine(UUID productId) { return get(token -> client.careLine(token, productId)); }
+    public CareLineView publicCare(UUID productId) { return client.publicCare(productId); }
+    public CareLineView setCareLine(UUID productId, String line) {
+        return mutate(token -> client.setCareLine(token, productId, line));
+    }
+    public List<PackNoteView> packNotes() { return get(client::packNotes); }
+    public PackNoteView storePackNote(UUID orderId, String note) {
+        return mutate(token -> client.storePackNote(token, orderId, note));
+    }
+    public List<DeliveryAttemptView> deliveryAttempts() { return get(client::deliveryAttempts); }
+    public DeliveryAttemptView recordDeliveryAttempt(UUID orderId, String reason) {
+        return mutate(token -> client.recordDeliveryAttempt(token, orderId, reason));
+    }
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }
