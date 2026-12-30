@@ -852,6 +852,13 @@ public class PlatformClient {
     }
 
 
+    public java.util.List<com.orderprocessing.webui.dto.DamageReportView> damageReports(String token) {
+        return orders.get().uri("/api/orders/admin/damage-reports")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });

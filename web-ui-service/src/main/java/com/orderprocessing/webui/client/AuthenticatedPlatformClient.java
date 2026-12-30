@@ -134,6 +134,9 @@ public class AuthenticatedPlatformClient {
     }
 
 
+    public java.util.List<DamageReportView> damageReports() { return get(client::damageReports); }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }
