@@ -24,6 +24,7 @@ public final class OperatorNav {
                 link("/admin/care-lines", "Care lines", "Saving does not change the price."),
                 link("/admin/weights", "Weights", "Saving does not change the price or the stock."),
                 link("/admin/damage-reports", "Damage reports", "Reading does not refund and does not change an order."),
+                link("/admin/reorder-points", "Reorder points", "Reading does not change quantity."),
                 link("/admin/readiness", "Readiness", "A clear count is not a launch."));
     }
 

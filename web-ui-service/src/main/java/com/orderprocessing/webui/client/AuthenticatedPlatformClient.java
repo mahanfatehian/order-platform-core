@@ -149,6 +149,12 @@ public class AuthenticatedPlatformClient {
     }
 
 
+    public java.util.List<ReorderPointView> reorderPoints() { return get(client::reorderPoints); }
+    public ReorderPointView setReorderPoint(java.util.UUID productId, String units) {
+        return mutate(token -> client.setReorderPoint(token, productId, units));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }
