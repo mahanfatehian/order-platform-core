@@ -829,6 +829,21 @@ public class PlatformClient {
     }
 
 
+    public java.util.List<com.orderprocessing.webui.dto.ProductWeightView> productWeights(String token) {
+        return store.get().uri("/api/store/admin/weights")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.ProductWeightView setProductWeight(String token, java.util.UUID productId, String grams) {
+        return store.put().uri("/api/store/admin/weights")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("productId", productId, "grams", grams == null ? "" : grams))
+                .retrieve().body(com.orderprocessing.webui.dto.ProductWeightView.class);
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });

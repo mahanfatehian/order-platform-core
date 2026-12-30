@@ -127,6 +127,12 @@ public class AuthenticatedPlatformClient {
     }
 
 
+    public java.util.List<ProductWeightView> productWeights() { return get(client::productWeights); }
+    public ProductWeightView setProductWeight(java.util.UUID productId, String grams) {
+        return mutate(token -> client.setProductWeight(token, productId, grams));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }

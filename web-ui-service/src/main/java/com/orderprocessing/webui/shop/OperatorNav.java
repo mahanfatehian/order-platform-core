@@ -22,6 +22,7 @@ public final class OperatorNav {
                 link("/admin/restock-watches", "Restock watches", "Reading does not receive stock."),
                 link("/admin/shelf-places", "Shelf places", "Reading does not change quantity."),
                 link("/admin/care-lines", "Care lines", "Saving does not change the price."),
+                link("/admin/weights", "Weights", "Saving does not change the price or the stock."),
                 link("/admin/readiness", "Readiness", "A clear count is not a launch."));
     }
 
