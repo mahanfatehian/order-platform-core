@@ -16,5 +16,6 @@
             <div class="form-text">Watching does not receive stock and does not charge the wallet.</div>
         </form>
         <p id="care-line" th:if="${care != null and !#strings.isEmpty(care.line())}">Care: <span th:text="${care.line()}">Wipe dry</span>. This line does not change the price.</p>
+        <p id="product-weight" th:if="${weight != null and weight.shown() and weight.grams() > 0}">Weight: <span th:text="${weight.grams()}">800</span> grams. This line does not change the price.</p>
     </aside></div></div>
 </section></html>

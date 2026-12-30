@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Warehouse</p>
+            <h1>Parcel counts</h1>
+            <p>Recording how many parcels an order used does not ship and does not charge. One to four pieces, stored once.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <form class="row g-3" th:action="@{/admin/warehouse/parcel-counts}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="col-md-6">
+                <label class="form-label" for="parcel-order">Order id</label>
+                <input id="parcel-order" class="form-control" name="orderId" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="parcel-pieces">Pieces</label>
+                <input id="parcel-pieces" class="form-control" name="pieces" type="number" min="1" max="4" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Save</button>
+            </div>
+        </form>
+    </section>
+    <section class="surface table-responsive mt-3" id="parcel-count-list">
+        <p th:if="${counts.isEmpty()}" id="parcel-count-empty">No parcel count is stored.</p>
+        <table class="table data-table" th:if="${!counts.isEmpty()}">
+            <thead><tr><th>When</th><th>Order</th><th>Status</th><th>Pieces</th></tr></thead>
+            <tbody>
+            <tr th:each="count : ${counts}">
+                <td th:text="${#temporals.format(count.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+                <td class="mono" th:text="${count.orderId()}">order</td>
+                <td th:text="${count.orderStatus()}">PACKAGED</td>
+                <td th:text="${count.pieces()}">2</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

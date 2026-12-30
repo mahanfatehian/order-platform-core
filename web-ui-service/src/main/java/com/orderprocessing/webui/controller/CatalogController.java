@@ -54,6 +54,8 @@ public class CatalogController {
         model.addAttribute("quantityForm", new QuantityForm());
         com.orderprocessing.webui.dto.CareLineView care = client.publicCare(id);
         model.addAttribute("care", care == null ? new com.orderprocessing.webui.dto.CareLineView(id, "") : care);
+        com.orderprocessing.webui.dto.ProductWeightView weight = client.publicWeight(id);
+        model.addAttribute("weight", weight == null ? new com.orderprocessing.webui.dto.ProductWeightView(id, 0, false) : weight);
         return "catalog/detail";
     }
 

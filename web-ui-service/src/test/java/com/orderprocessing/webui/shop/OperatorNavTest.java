@@ -13,15 +13,15 @@ class OperatorNavTest {
     void adminLinksAreUniqueAndDoNotClaimALaunch() {
         List<OperatorLink> links = OperatorNav.admin();
 
-        assertThat(links).hasSize(15);
-        assertThat(new HashSet<>(links.stream().map(OperatorLink::path).toList())).hasSize(15);
+        assertThat(links).hasSize(18);
+        assertThat(new HashSet<>(links.stream().map(OperatorLink::path).toList())).hasSize(18);
         assertThat(links).allMatch(link -> !link.rule().toLowerCase().contains("now live"));
-        assertThat(links).extracting(OperatorLink::path).contains("/admin/readiness", "/admin/low-stock", "/admin/closures", "/admin/price-journal", "/admin/questions", "/admin/checkout-sheets", "/admin/restock-watches", "/admin/shelf-places", "/admin/care-lines");
+        assertThat(links).extracting(OperatorLink::path).contains("/admin/readiness", "/admin/low-stock", "/admin/closures", "/admin/price-journal", "/admin/questions", "/admin/checkout-sheets", "/admin/restock-watches", "/admin/shelf-places", "/admin/care-lines", "/admin/reorder-points", "/admin/damage-reports", "/admin/weights");
     }
 
     @Test
     void aCustomerLinkDoesNotMoveMoney() {
-        assertThat(OperatorNav.customer()).extracting(OperatorLink::path).containsExactly("/account/invoices", "/account/questions", "/account/saved", "/account/restock");
+        assertThat(OperatorNav.customer()).extracting(OperatorLink::path).containsExactly("/account/invoices", "/account/questions", "/account/saved", "/account/restock", "/account/damage");
     }
 
     @Test
