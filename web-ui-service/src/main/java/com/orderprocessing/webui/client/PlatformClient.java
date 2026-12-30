@@ -814,6 +814,96 @@ public class PlatformClient {
         }
     }
 
+    public java.util.List<com.orderprocessing.webui.dto.ParcelCountView> parcelCounts(String token) {
+        return orders.get().uri("/api/orders/warehouse/parcel-counts")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.ParcelCountView storeParcelCount(String token, java.util.UUID orderId, Integer pieces) {
+        return orders.post().uri("/api/orders/warehouse/parcel-counts")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "pieces", pieces == null ? 0 : pieces))
+                .retrieve().body(com.orderprocessing.webui.dto.ParcelCountView.class);
+    }
+
+
+    public java.util.List<com.orderprocessing.webui.dto.ProductWeightView> productWeights(String token) {
+        return store.get().uri("/api/store/admin/weights")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.ProductWeightView setProductWeight(String token, java.util.UUID productId, String grams) {
+        return store.put().uri("/api/store/admin/weights")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("productId", productId, "grams", grams == null ? "" : grams))
+                .retrieve().body(com.orderprocessing.webui.dto.ProductWeightView.class);
+    }
+
+
+    public com.orderprocessing.webui.dto.ProductWeightView publicWeight(java.util.UUID productId) {
+        com.orderprocessing.webui.dto.ProductWeightView body = store.get()
+                .uri("/api/store/public/products/{id}/weight", productId)
+                .retrieve().body(com.orderprocessing.webui.dto.ProductWeightView.class);
+        return body == null ? new com.orderprocessing.webui.dto.ProductWeightView(productId, 0, false) : body;
+    }
+
+
+    public java.util.List<com.orderprocessing.webui.dto.DamageReportView> damageReports(String token) {
+        return orders.get().uri("/api/orders/admin/damage-reports")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+
+    public java.util.List<com.orderprocessing.webui.dto.DamageReportView> myDamageReports(String token) {
+        return orders.get().uri("/api/orders/me/damage-reports")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.DamageReportView reportDamage(String token, java.util.UUID orderId, String reason) {
+        return orders.post().uri("/api/orders/me/damage-reports")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "reason", reason == null ? "" : reason))
+                .retrieve().body(com.orderprocessing.webui.dto.DamageReportView.class);
+    }
+
+
+    public java.util.List<com.orderprocessing.webui.dto.ShiftNoteView> shiftNotes(String token) {
+        return orders.get().uri("/api/orders/warehouse/shift-notes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.ShiftNoteView storeShiftNote(String token, java.time.LocalDate date, String note) {
+        return orders.post().uri("/api/orders/warehouse/shift-notes")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("date", date == null ? "" : date.toString(), "note", note == null ? "" : note))
+                .retrieve().body(com.orderprocessing.webui.dto.ShiftNoteView.class);
+    }
+
+
+    public java.util.List<com.orderprocessing.webui.dto.ReorderPointView> reorderPoints(String token) {
+        return store.get().uri("/api/store/admin/reorder-points")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.ReorderPointView setReorderPoint(String token, java.util.UUID productId, String units) {
+        return store.put().uri("/api/store/admin/reorder-points")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("productId", productId, "units", units == null ? "" : units))
+                .retrieve().body(com.orderprocessing.webui.dto.ReorderPointView.class);
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });

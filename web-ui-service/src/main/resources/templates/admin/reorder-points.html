@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Catalog</p>
+            <h1>Reorder points</h1>
+            <p>The list shows products at or below the stored point. Reading it does not receive stock or change quantity.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <form class="row g-3" th:action="@{/admin/reorder-points}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="col-md-6">
+                <label class="form-label" for="reorder-product">Product id</label>
+                <input id="reorder-product" class="form-control" name="productId" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="reorder-units">Units</label>
+                <input id="reorder-units" class="form-control" name="units" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Save</button>
+            </div>
+        </form>
+    </section>
+    <section class="surface table-responsive mt-3" id="reorder-point-list">
+        <p th:if="${points.isEmpty()}" id="reorder-point-empty">No product is at or below its reorder point.</p>
+        <table class="table data-table" th:if="${!points.isEmpty()}">
+            <thead><tr><th>Product</th><th>Point</th><th>Available</th></tr></thead>
+            <tbody>
+            <tr th:each="point : ${points}">
+                <td class="mono" th:text="${point.productId()}">product</td>
+                <td th:text="${point.units()}">5</td>
+                <td th:text="${point.available()}">4</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

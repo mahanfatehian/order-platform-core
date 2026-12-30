@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Warehouse</p>
+            <h1>Shift notes</h1>
+            <p>One handover for a day already worked. Saving it does not pack, ship, or charge.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <form class="row g-3" th:action="@{/admin/warehouse/shift-notes}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="col-md-4">
+                <label class="form-label" for="shift-date">Date</label>
+                <input id="shift-date" class="form-control" name="date" type="date" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="shift-note">Note</label>
+                <input id="shift-note" class="form-control" name="note" maxlength="200" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Save</button>
+            </div>
+        </form>
+    </section>
+    <section class="surface table-responsive mt-3" id="shift-note-list">
+        <p th:if="${notes.isEmpty()}" id="shift-note-empty">No shift note is stored.</p>
+        <table class="table data-table" th:if="${!notes.isEmpty()}">
+            <thead><tr><th>Date</th><th>Note</th></tr></thead>
+            <tbody>
+            <tr th:each="note : ${notes}">
+                <td th:text="${note.date()}">2026-12-30</td>
+                <td th:text="${note.note()}">Left the cage open</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

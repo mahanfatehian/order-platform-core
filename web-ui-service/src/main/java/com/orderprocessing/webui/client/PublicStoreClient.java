@@ -48,6 +48,13 @@ public class PublicStoreClient {
         return body == null ? new CareLineView(id, "") : body;
     }
 
+    public com.orderprocessing.webui.dto.ProductWeightView weight(UUID id) {
+        com.orderprocessing.webui.dto.ProductWeightView body = store.get()
+                .uri("/api/store/public/products/{id}/weight", id)
+                .retrieve().body(com.orderprocessing.webui.dto.ProductWeightView.class);
+        return body == null ? new com.orderprocessing.webui.dto.ProductWeightView(id, 0, false) : body;
+    }
+
     public byte[] picture(UUID productId, UUID pictureId) {
         return store.get().uri("/api/store/public/products/{id}/pictures/{pictureId}", productId, pictureId)
                 .retrieve().body(byte[].class);

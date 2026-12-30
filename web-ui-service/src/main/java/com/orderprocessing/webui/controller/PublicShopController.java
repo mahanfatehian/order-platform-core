@@ -78,6 +78,7 @@ public class PublicShopController {
         PublicProductView product = store.product(id);
         model.addAttribute("product", product);
         model.addAttribute("care", store.care(id));
+        model.addAttribute("weight", store.weight(id));
         model.addAttribute("buyHref", ShopFront.buyHref());
         return "shop/product";
     }

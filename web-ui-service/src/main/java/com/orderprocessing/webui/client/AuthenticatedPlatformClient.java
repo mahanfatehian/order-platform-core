@@ -110,6 +110,7 @@ public class AuthenticatedPlatformClient {
     }
     public CareLineView careLine(UUID productId) { return get(token -> client.careLine(token, productId)); }
     public CareLineView publicCare(UUID productId) { return client.publicCare(productId); }
+    public ProductWeightView publicWeight(UUID productId) { return client.publicWeight(productId); }
     public CareLineView setCareLine(UUID productId, String line) {
         return mutate(token -> client.setCareLine(token, productId, line));
     }
@@ -121,6 +122,39 @@ public class AuthenticatedPlatformClient {
     public DeliveryAttemptView recordDeliveryAttempt(UUID orderId, String reason) {
         return mutate(token -> client.recordDeliveryAttempt(token, orderId, reason));
     }
+    public java.util.List<ParcelCountView> parcelCounts() { return get(client::parcelCounts); }
+    public ParcelCountView storeParcelCount(java.util.UUID orderId, Integer pieces) {
+        return mutate(token -> client.storeParcelCount(token, orderId, pieces));
+    }
+
+
+    public java.util.List<ProductWeightView> productWeights() { return get(client::productWeights); }
+    public ProductWeightView setProductWeight(java.util.UUID productId, String grams) {
+        return mutate(token -> client.setProductWeight(token, productId, grams));
+    }
+
+
+    public java.util.List<DamageReportView> damageReports() { return get(client::damageReports); }
+
+
+    public java.util.List<DamageReportView> myDamageReports() { return get(client::myDamageReports); }
+    public DamageReportView reportDamage(java.util.UUID orderId, String reason) {
+        return mutate(token -> client.reportDamage(token, orderId, reason));
+    }
+
+
+    public java.util.List<ShiftNoteView> shiftNotes() { return get(client::shiftNotes); }
+    public ShiftNoteView storeShiftNote(java.time.LocalDate date, String note) {
+        return mutate(token -> client.storeShiftNote(token, date, note));
+    }
+
+
+    public java.util.List<ReorderPointView> reorderPoints() { return get(client::reorderPoints); }
+    public ReorderPointView setReorderPoint(java.util.UUID productId, String units) {
+        return mutate(token -> client.setReorderPoint(token, productId, units));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }

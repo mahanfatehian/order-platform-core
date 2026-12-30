@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">After delivery</p>
+            <h1>Damage reports</h1>
+            <p>Oldest first. Reading this desk does not refund and does not change an order.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="damage-report-list">
+        <p th:if="${reports.isEmpty()}" id="damage-report-empty">No damage report is filed.</p>
+        <table class="table data-table" th:if="${!reports.isEmpty()}">
+            <thead><tr><th>When</th><th>Order</th><th>Status</th><th>Reason</th></tr></thead>
+            <tbody>
+            <tr th:each="report : ${reports}">
+                <td th:text="${#temporals.format(report.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+                <td class="mono" th:text="${report.orderId()}">order</td>
+                <td th:text="${report.orderStatus()}">DELIVERED</td>
+                <td th:text="${report.reason()}">Corner crushed</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
