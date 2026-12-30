@@ -143,6 +143,12 @@ public class AuthenticatedPlatformClient {
     }
 
 
+    public java.util.List<ShiftNoteView> shiftNotes() { return get(client::shiftNotes); }
+    public ShiftNoteView storeShiftNote(java.time.LocalDate date, String note) {
+        return mutate(token -> client.storeShiftNote(token, date, note));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }

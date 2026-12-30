@@ -874,6 +874,21 @@ public class PlatformClient {
     }
 
 
+    public java.util.List<com.orderprocessing.webui.dto.ShiftNoteView> shiftNotes(String token) {
+        return orders.get().uri("/api/orders/warehouse/shift-notes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.ShiftNoteView storeShiftNote(String token, java.time.LocalDate date, String note) {
+        return orders.post().uri("/api/orders/warehouse/shift-notes")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("date", date == null ? "" : date.toString(), "note", note == null ? "" : note))
+                .retrieve().body(com.orderprocessing.webui.dto.ShiftNoteView.class);
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });
