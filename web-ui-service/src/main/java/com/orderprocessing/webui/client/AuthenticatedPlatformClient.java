@@ -121,6 +121,12 @@ public class AuthenticatedPlatformClient {
     public DeliveryAttemptView recordDeliveryAttempt(UUID orderId, String reason) {
         return mutate(token -> client.recordDeliveryAttempt(token, orderId, reason));
     }
+    public java.util.List<ParcelCountView> parcelCounts() { return get(client::parcelCounts); }
+    public ParcelCountView storeParcelCount(java.util.UUID orderId, Integer pieces) {
+        return mutate(token -> client.storeParcelCount(token, orderId, pieces));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }

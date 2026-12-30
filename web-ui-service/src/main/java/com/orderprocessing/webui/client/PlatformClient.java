@@ -814,6 +814,21 @@ public class PlatformClient {
         }
     }
 
+    public java.util.List<com.orderprocessing.webui.dto.ParcelCountView> parcelCounts(String token) {
+        return orders.get().uri("/api/orders/warehouse/parcel-counts")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.ParcelCountView storeParcelCount(String token, java.util.UUID orderId, Integer pieces) {
+        return orders.post().uri("/api/orders/warehouse/parcel-counts")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "pieces", pieces == null ? 0 : pieces))
+                .retrieve().body(com.orderprocessing.webui.dto.ParcelCountView.class);
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });
