@@ -62,6 +62,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 56 | [[Parcel count]] | Warehouse stores how many parcels a packaged order was split into, from one to four. The same count writes nothing. A second different count is refused. Storing or reading does not ship and does not charge. |
 | 57 | [[Product weight]] | An administrator stores a product weight in grams. A price word is refused. The same weight writes nothing. A hidden product is not shown. Reading does not change the price or the stock. |
 | 58 | [[Damage report]] | The customer who owns a delivered order reports damage once. A card number is refused. The same reason writes nothing. Reporting or reading does not refund and does not change status. |
+| 59 | [[Shift note]] | Warehouse stores one handover note for a date that is not in the future. The same note writes nothing. A card number is refused. Storing or reading does not pack, ship, or charge. |
 
 ## Already written inside the money track
 
