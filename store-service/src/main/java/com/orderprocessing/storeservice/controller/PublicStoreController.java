@@ -1,11 +1,13 @@
 package com.orderprocessing.storeservice.controller;
 
 import com.orderprocessing.storeservice.dto.CareLineResponse;
+import com.orderprocessing.storeservice.dto.ProductWeightResponse;
 import com.orderprocessing.storeservice.dto.PublicProductResponse;
 import com.orderprocessing.storeservice.dto.PublicShelfResponse;
 import com.orderprocessing.storeservice.dto.ShopWindowResponse;
 import com.orderprocessing.storeservice.model.ProductPicture;
 import com.orderprocessing.storeservice.service.CareLineService;
+import com.orderprocessing.storeservice.service.ProductWeightService;
 import com.orderprocessing.storeservice.service.ProductPictureService;
 import com.orderprocessing.storeservice.service.PublicShelfService;
 import com.orderprocessing.storeservice.service.ShopWindowService;
@@ -29,13 +31,15 @@ public class PublicStoreController {
     private final ShopWindowService window;
     private final ProductPictureService pictures;
     private final CareLineService careLines;
+    private final ProductWeightService weights;
 
     public PublicStoreController(PublicShelfService shelf, ShopWindowService window, ProductPictureService pictures,
-                                 CareLineService careLines) {
+                                 CareLineService careLines, ProductWeightService weights) {
         this.shelf = shelf;
         this.window = window;
         this.pictures = pictures;
         this.careLines = careLines;
+        this.weights = weights;
     }
 
     @GetMapping("/window")
@@ -60,6 +64,11 @@ public class PublicStoreController {
     @GetMapping("/products/{id}/care")
     public CareLineResponse care(@PathVariable UUID id) {
         return careLines.publicRead(id);
+    }
+
+    @GetMapping("/products/{id}/weight")
+    public ProductWeightResponse weight(@PathVariable UUID id) {
+        return weights.publicRead(id);
     }
 
     @GetMapping("/products/{id}/pictures/{pictureId}")

@@ -110,6 +110,7 @@ public class AuthenticatedPlatformClient {
     }
     public CareLineView careLine(UUID productId) { return get(token -> client.careLine(token, productId)); }
     public CareLineView publicCare(UUID productId) { return client.publicCare(productId); }
+    public ProductWeightView publicWeight(UUID productId) { return client.publicWeight(productId); }
     public CareLineView setCareLine(UUID productId, String line) {
         return mutate(token -> client.setCareLine(token, productId, line));
     }

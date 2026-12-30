@@ -844,6 +844,14 @@ public class PlatformClient {
     }
 
 
+    public com.orderprocessing.webui.dto.ProductWeightView publicWeight(java.util.UUID productId) {
+        com.orderprocessing.webui.dto.ProductWeightView body = store.get()
+                .uri("/api/store/public/products/{id}/weight", productId)
+                .retrieve().body(com.orderprocessing.webui.dto.ProductWeightView.class);
+        return body == null ? new com.orderprocessing.webui.dto.ProductWeightView(productId, 0, false) : body;
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });
