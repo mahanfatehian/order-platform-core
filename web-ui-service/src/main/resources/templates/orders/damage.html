@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Your orders</p>
+            <h1>Damage reports</h1>
+            <p>Filing a report does not refund the wallet and does not change the order.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <form class="row g-3" th:action="@{/account/damage}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="col-md-5">
+                <label class="form-label" for="damage-order">Order id</label>
+                <input id="damage-order" class="form-control" name="orderId" required>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="damage-reason">What arrived damaged</label>
+                <input id="damage-reason" class="form-control" name="reason" maxlength="180" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Report</button>
+            </div>
+        </form>
+    </section>
+    <section class="surface table-responsive mt-3" id="my-damage-list">
+        <p th:if="${reports.isEmpty()}" id="my-damage-empty">You have not filed a damage report.</p>
+        <table class="table data-table" th:if="${!reports.isEmpty()}">
+            <thead><tr><th>When</th><th>Order</th><th>Status</th><th>Reason</th></tr></thead>
+            <tbody>
+            <tr th:each="report : ${reports}">
+                <td th:text="${#temporals.format(report.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+                <td class="mono" th:text="${report.orderId()}">order</td>
+                <td th:text="${report.orderStatus()}">DELIVERED</td>
+                <td th:text="${report.reason()}">Corner crushed</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

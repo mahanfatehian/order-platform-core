@@ -859,6 +859,21 @@ public class PlatformClient {
     }
 
 
+    public java.util.List<com.orderprocessing.webui.dto.DamageReportView> myDamageReports(String token) {
+        return orders.get().uri("/api/orders/me/damage-reports")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.DamageReportView reportDamage(String token, java.util.UUID orderId, String reason) {
+        return orders.post().uri("/api/orders/me/damage-reports")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "reason", reason == null ? "" : reason))
+                .retrieve().body(com.orderprocessing.webui.dto.DamageReportView.class);
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });
