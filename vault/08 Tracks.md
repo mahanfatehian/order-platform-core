@@ -60,6 +60,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 54 | [[Pack note]] | Warehouse stores one note on a confirmed or packaged order. The same note writes nothing. Storing it does not pack, ship, or charge. |
 | 55 | [[Delivery attempt]] | Delivery records an attempt on a shipped order, at most three. Recording does not change status and does not charge. |
 | 56 | [[Parcel count]] | Warehouse stores how many parcels a packaged order was split into, from one to four. The same count writes nothing. A second different count is refused. Storing or reading does not ship and does not charge. |
+| 57 | [[Product weight]] | An administrator stores a product weight in grams. A price word is refused. The same weight writes nothing. A hidden product is not shown. Reading does not change the price or the stock. |
 
 ## Already written inside the money track
 
