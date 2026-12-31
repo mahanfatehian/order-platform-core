@@ -64,6 +64,12 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 58 | [[Damage report]] | The customer who owns a delivered order reports damage once. A card number is refused. The same reason writes nothing. Reporting or reading does not refund and does not change status. |
 | 59 | [[Shift note]] | Warehouse stores one handover note for a date that is not in the future. The same note writes nothing. A card number is refused. Storing or reading does not pack, ship, or charge. |
 | 60 | [[Reorder point]] | An administrator stores how many available units should prompt a reorder. A price word is refused. The same number writes nothing. Reading the short list does not change quantity. |
+| 61 | [[Box size]] | Warehouse stores small, medium, or large on a packaged order. A price word is refused. The same size writes nothing. A second different size is refused. Storing or reading does not ship and does not charge. |
+| 62 | [[Warranty days]] | An administrator stores how many days a product is covered, from 0 to 365. Zero means no warranty is stated. A price word is refused. The same number writes nothing. A hidden product is not shown. Reading does not change the price or the stock. |
+| 63 | [[Gift note]] | The customer who owns a confirmed order stores one gift note. A card number is refused. The same note writes nothing. Storing or reading does not charge and does not change status. |
+| 64 | [[Pickup code]] | Warehouse stores a four-digit pickup code on a packaged order. A card number is refused. The same code writes nothing. A second different code is refused. Storing or reading does not ship and does not charge. |
+| 65 | [[Shelf label]] | An administrator stores a short shelf label. A price word or a card number is refused. The same label writes nothing. A hidden product is not shown. Reading does not change the price or the stock. |
+| 66 | [[Quiet hour]] | An administrator stores the evening hour, from 16 to 21, after which delivery should not knock. A price word is refused. The same hour writes nothing. Reading does not ship and does not charge. |
 
 ## Already written inside the money track
 

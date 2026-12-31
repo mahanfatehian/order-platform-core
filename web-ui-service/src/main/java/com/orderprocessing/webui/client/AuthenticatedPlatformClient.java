@@ -155,6 +155,50 @@ public class AuthenticatedPlatformClient {
     }
 
 
+
+    public java.util.List<BoxSizeView> boxSizes() { return get(client::boxSizes); }
+    public BoxSizeView storeBoxSize(java.util.UUID orderId, String boxSize) {
+        return mutate(token -> client.storeBoxSize(token, orderId, boxSize));
+    }
+
+
+
+    public java.util.List<WarrantyDaysView> warranties() { return get(client::warranties); }
+    public WarrantyDaysView setWarrantyDays(java.util.UUID productId, String days) {
+        return mutate(token -> client.setWarrantyDays(token, productId, days));
+    }
+
+
+
+    public java.util.List<GiftNoteView> myGiftNotes() { return get(client::myGiftNotes); }
+    public GiftNoteView storeGiftNote(java.util.UUID orderId, String note) {
+        return mutate(token -> client.storeGiftNote(token, orderId, note));
+    }
+    public java.util.List<GiftNoteView> giftNotes() { return get(client::giftNotes); }
+
+
+
+    public java.util.List<PickupCodeView> pickupCodes() { return get(client::pickupCodes); }
+    public PickupCodeView storePickupCode(java.util.UUID orderId, String code) {
+        return mutate(token -> client.storePickupCode(token, orderId, code));
+    }
+    public java.util.List<PickupCodeView> myPickupCodes() { return get(client::myPickupCodes); }
+
+
+
+    public java.util.List<ShelfLabelView> shelfLabels() { return get(client::shelfLabels); }
+    public ShelfLabelView setShelfLabel(java.util.UUID productId, String label) {
+        return mutate(token -> client.setShelfLabel(token, productId, label));
+    }
+
+
+
+    public QuietHourView quietHour() { return get(client::quietHour); }
+    public QuietHourView setQuietHour(String hour) {
+        return mutate(token -> client.setQuietHour(token, hour));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }
