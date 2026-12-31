@@ -69,6 +69,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 63 | [[Gift note]] | The customer who owns a confirmed order stores one gift note. A card number is refused. The same note writes nothing. Storing or reading does not charge and does not change status. |
 | 64 | [[Pickup code]] | Warehouse stores a four-digit pickup code on a packaged order. A card number is refused. The same code writes nothing. A second different code is refused. Storing or reading does not ship and does not charge. |
 | 65 | [[Shelf label]] | An administrator stores a short shelf label. A price word or a card number is refused. The same label writes nothing. A hidden product is not shown. Reading does not change the price or the stock. |
+| 66 | [[Quiet hour]] | An administrator stores the evening hour, from 16 to 21, after which delivery should not knock. A price word is refused. The same hour writes nothing. Reading does not ship and does not charge. |
 
 ## Already written inside the money track
 
