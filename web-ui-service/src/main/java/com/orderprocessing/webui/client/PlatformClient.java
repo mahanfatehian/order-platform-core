@@ -958,6 +958,28 @@ public class PlatformClient {
     }
 
 
+
+    public java.util.List<com.orderprocessing.webui.dto.PickupCodeView> pickupCodes(String token) {
+        return orders.get().uri("/api/orders/warehouse/pickup-codes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.PickupCodeView storePickupCode(String token, java.util.UUID orderId, String code) {
+        return orders.post().uri("/api/orders/warehouse/pickup-codes")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "code", code == null ? "" : code))
+                .retrieve().body(com.orderprocessing.webui.dto.PickupCodeView.class);
+    }
+
+    public java.util.List<com.orderprocessing.webui.dto.PickupCodeView> myPickupCodes(String token) {
+        return orders.get().uri("/api/orders/me/pickup-codes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });

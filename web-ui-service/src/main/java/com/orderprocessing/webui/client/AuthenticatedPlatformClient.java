@@ -177,6 +177,14 @@ public class AuthenticatedPlatformClient {
     public java.util.List<GiftNoteView> giftNotes() { return get(client::giftNotes); }
 
 
+
+    public java.util.List<PickupCodeView> pickupCodes() { return get(client::pickupCodes); }
+    public PickupCodeView storePickupCode(java.util.UUID orderId, String code) {
+        return mutate(token -> client.storePickupCode(token, orderId, code));
+    }
+    public java.util.List<PickupCodeView> myPickupCodes() { return get(client::myPickupCodes); }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }
