@@ -162,6 +162,13 @@ public class AuthenticatedPlatformClient {
     }
 
 
+
+    public java.util.List<WarrantyDaysView> warranties() { return get(client::warranties); }
+    public WarrantyDaysView setWarrantyDays(java.util.UUID productId, String days) {
+        return mutate(token -> client.setWarrantyDays(token, productId, days));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }
