@@ -28,6 +28,7 @@ public final class OperatorNav {
                 link("/admin/warranties", "Warranties", "Saving does not change the price or the stock."),
                 link("/admin/gift-notes", "Gift notes", "Reading does not charge and does not change an order."),
                 link("/admin/shelf-labels", "Shelf labels", "Saving does not change the price."),
+                link("/admin/quiet-hour", "Quiet hour", "Reading does not ship and does not charge."),
                 link("/admin/readiness", "Readiness", "A clear count is not a launch."));
     }
 

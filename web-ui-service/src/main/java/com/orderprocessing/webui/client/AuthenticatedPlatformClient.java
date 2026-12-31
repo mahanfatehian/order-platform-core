@@ -192,6 +192,13 @@ public class AuthenticatedPlatformClient {
     }
 
 
+
+    public QuietHourView quietHour() { return get(client::quietHour); }
+    public QuietHourView setQuietHour(String hour) {
+        return mutate(token -> client.setQuietHour(token, hour));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }

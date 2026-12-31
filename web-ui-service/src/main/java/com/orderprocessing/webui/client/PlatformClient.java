@@ -996,6 +996,22 @@ public class PlatformClient {
     }
 
 
+
+    public com.orderprocessing.webui.dto.QuietHourView quietHour(String token) {
+        return store.get().uri("/api/store/admin/quiet-hour")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(com.orderprocessing.webui.dto.QuietHourView.class);
+    }
+
+    public com.orderprocessing.webui.dto.QuietHourView setQuietHour(String token, String hour) {
+        return store.put().uri("/api/store/admin/quiet-hour")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("hour", hour == null ? "" : hour))
+                .retrieve().body(com.orderprocessing.webui.dto.QuietHourView.class);
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });

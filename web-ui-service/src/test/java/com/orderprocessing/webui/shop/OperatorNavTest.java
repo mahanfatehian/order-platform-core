@@ -13,10 +13,10 @@ class OperatorNavTest {
     void adminLinksAreUniqueAndDoNotClaimALaunch() {
         List<OperatorLink> links = OperatorNav.admin();
 
-        assertThat(links).hasSize(21);
-        assertThat(new HashSet<>(links.stream().map(OperatorLink::path).toList())).hasSize(21);
+        assertThat(links).hasSize(22);
+        assertThat(new HashSet<>(links.stream().map(OperatorLink::path).toList())).hasSize(22);
         assertThat(links).allMatch(link -> !link.rule().toLowerCase().contains("now live"));
-        assertThat(links).extracting(OperatorLink::path).contains("/admin/readiness", "/admin/low-stock", "/admin/closures", "/admin/price-journal", "/admin/questions", "/admin/checkout-sheets", "/admin/restock-watches", "/admin/shelf-places", "/admin/care-lines", "/admin/reorder-points", "/admin/damage-reports", "/admin/weights", "/admin/warranties", "/admin/gift-notes", "/admin/shelf-labels");
+        assertThat(links).extracting(OperatorLink::path).contains("/admin/readiness", "/admin/low-stock", "/admin/closures", "/admin/price-journal", "/admin/questions", "/admin/checkout-sheets", "/admin/restock-watches", "/admin/shelf-places", "/admin/care-lines", "/admin/reorder-points", "/admin/damage-reports", "/admin/weights", "/admin/warranties", "/admin/gift-notes", "/admin/shelf-labels", "/admin/quiet-hour");
     }
 
     @Test
