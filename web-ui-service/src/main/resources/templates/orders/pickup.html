@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Your orders</p>
+            <h1>Pickup codes</h1>
+            <p>Reading a code does not ship and does not charge.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="my-pickup-list">
+        <p th:if="${codes.isEmpty()}" id="my-pickup-empty">No pickup code is ready.</p>
+        <table class="table data-table" th:if="${!codes.isEmpty()}">
+            <thead><tr><th>When</th><th>Order</th><th>Status</th><th>Code</th></tr></thead>
+            <tbody>
+            <tr th:each="code : ${codes}">
+                <td th:text="${#temporals.format(code.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+                <td class="mono" th:text="${code.orderId()}">order</td>
+                <td th:text="${code.orderStatus()}">PACKAGED</td>
+                <td th:text="${code.code()}">4821</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Catalog</p>
+            <h1>Shelf labels</h1>
+            <p>A label is the ticket on the shelf, not the selling price. Saving does not change the price or the stock. A hidden product is not shown.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <form class="row g-3" th:action="@{/admin/shelf-labels}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="col-md-6">
+                <label class="form-label" for="label-product">Product id</label>
+                <input id="label-product" class="form-control" name="productId" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="label-text">Label</label>
+                <input id="label-text" class="form-control" name="label" maxlength="32" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Save</button>
+            </div>
+        </form>
+    </section>
+    <section class="surface table-responsive mt-3" id="shelf-label-list">
+        <p th:if="${labels.isEmpty()}" id="shelf-label-empty">No shelf label is stored.</p>
+        <table class="table data-table" th:if="${!labels.isEmpty()}">
+            <thead><tr><th>Product</th><th>Label</th><th>Shown</th></tr></thead>
+            <tbody>
+            <tr th:each="label : ${labels}">
+                <td class="mono" th:text="${label.productId()}">product</td>
+                <td th:text="${label.label()}">Blue jar</td>
+                <td th:text="${label.shown()}">true</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

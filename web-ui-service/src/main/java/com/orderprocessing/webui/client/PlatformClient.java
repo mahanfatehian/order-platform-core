@@ -904,6 +904,114 @@ public class PlatformClient {
     }
 
 
+
+    public java.util.List<com.orderprocessing.webui.dto.BoxSizeView> boxSizes(String token) {
+        return orders.get().uri("/api/orders/warehouse/box-sizes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.BoxSizeView storeBoxSize(String token, java.util.UUID orderId, String boxSize) {
+        return orders.post().uri("/api/orders/warehouse/box-sizes")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "boxSize", boxSize == null ? "" : boxSize))
+                .retrieve().body(com.orderprocessing.webui.dto.BoxSizeView.class);
+    }
+
+
+
+    public java.util.List<com.orderprocessing.webui.dto.WarrantyDaysView> warranties(String token) {
+        return store.get().uri("/api/store/admin/warranties")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.WarrantyDaysView setWarrantyDays(String token, java.util.UUID productId, String days) {
+        return store.put().uri("/api/store/admin/warranties")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("productId", productId, "days", days == null ? "" : days))
+                .retrieve().body(com.orderprocessing.webui.dto.WarrantyDaysView.class);
+    }
+
+
+
+    public java.util.List<com.orderprocessing.webui.dto.GiftNoteView> myGiftNotes(String token) {
+        return orders.get().uri("/api/orders/me/gift-notes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.GiftNoteView storeGiftNote(String token, java.util.UUID orderId, String note) {
+        return orders.post().uri("/api/orders/me/gift-notes")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "note", note == null ? "" : note))
+                .retrieve().body(com.orderprocessing.webui.dto.GiftNoteView.class);
+    }
+
+    public java.util.List<com.orderprocessing.webui.dto.GiftNoteView> giftNotes(String token) {
+        return orders.get().uri("/api/orders/admin/gift-notes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+
+
+    public java.util.List<com.orderprocessing.webui.dto.PickupCodeView> pickupCodes(String token) {
+        return orders.get().uri("/api/orders/warehouse/pickup-codes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.PickupCodeView storePickupCode(String token, java.util.UUID orderId, String code) {
+        return orders.post().uri("/api/orders/warehouse/pickup-codes")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "code", code == null ? "" : code))
+                .retrieve().body(com.orderprocessing.webui.dto.PickupCodeView.class);
+    }
+
+    public java.util.List<com.orderprocessing.webui.dto.PickupCodeView> myPickupCodes(String token) {
+        return orders.get().uri("/api/orders/me/pickup-codes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+
+
+    public java.util.List<com.orderprocessing.webui.dto.ShelfLabelView> shelfLabels(String token) {
+        return store.get().uri("/api/store/admin/shelf-labels")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.ShelfLabelView setShelfLabel(String token, java.util.UUID productId, String label) {
+        return store.put().uri("/api/store/admin/shelf-labels")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("productId", productId, "label", label == null ? "" : label))
+                .retrieve().body(com.orderprocessing.webui.dto.ShelfLabelView.class);
+    }
+
+
+
+    public com.orderprocessing.webui.dto.QuietHourView quietHour(String token) {
+        return store.get().uri("/api/store/admin/quiet-hour")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(com.orderprocessing.webui.dto.QuietHourView.class);
+    }
+
+    public com.orderprocessing.webui.dto.QuietHourView setQuietHour(String token, String hour) {
+        return store.put().uri("/api/store/admin/quiet-hour")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("hour", hour == null ? "" : hour))
+                .retrieve().body(com.orderprocessing.webui.dto.QuietHourView.class);
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });
