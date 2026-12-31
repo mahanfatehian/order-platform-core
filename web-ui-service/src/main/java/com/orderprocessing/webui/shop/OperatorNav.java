@@ -26,6 +26,7 @@ public final class OperatorNav {
                 link("/admin/damage-reports", "Damage reports", "Reading does not refund and does not change an order."),
                 link("/admin/reorder-points", "Reorder points", "Reading does not change quantity."),
                 link("/admin/warranties", "Warranties", "Saving does not change the price or the stock."),
+                link("/admin/gift-notes", "Gift notes", "Reading does not charge and does not change an order."),
                 link("/admin/readiness", "Readiness", "A clear count is not a launch."));
     }
 
@@ -35,7 +36,8 @@ public final class OperatorNav {
                 link("/account/questions", "Questions", "Asking does not charge the wallet."),
                 link("/account/saved", "Saved", "Saving does not charge and does not add the product to the cart."),
                 link("/account/restock", "Restock", "Watching does not receive stock and does not charge."),
-                link("/account/damage", "Damage", "Filing a report does not refund the wallet."));
+                link("/account/damage", "Damage", "Filing a report does not refund the wallet."),
+                link("/account/gifts", "Gifts", "Leaving a note does not charge the wallet."));
     }
 
     private static OperatorLink link(String path, String label, String rule) {

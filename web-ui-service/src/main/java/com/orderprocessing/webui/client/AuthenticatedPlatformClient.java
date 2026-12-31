@@ -169,6 +169,14 @@ public class AuthenticatedPlatformClient {
     }
 
 
+
+    public java.util.List<GiftNoteView> myGiftNotes() { return get(client::myGiftNotes); }
+    public GiftNoteView storeGiftNote(java.util.UUID orderId, String note) {
+        return mutate(token -> client.storeGiftNote(token, orderId, note));
+    }
+    public java.util.List<GiftNoteView> giftNotes() { return get(client::giftNotes); }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }

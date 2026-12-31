@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Orders</p>
+            <h1>Gift notes</h1>
+            <p>Reading the list does not charge and does not change an order.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="gift-note-queue">
+        <p th:if="${notes.isEmpty()}" id="gift-note-empty">No gift note is stored.</p>
+        <table class="table data-table" th:if="${!notes.isEmpty()}">
+            <thead><tr><th>When</th><th>Order</th><th>Status</th><th>Note</th></tr></thead>
+            <tbody>
+            <tr th:each="note : ${notes}">
+                <td th:text="${#temporals.format(note.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+                <td class="mono" th:text="${note.orderId()}">order</td>
+                <td th:text="${note.orderStatus()}">CONFIRMED</td>
+                <td th:text="${note.note()}">For Niloofar</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

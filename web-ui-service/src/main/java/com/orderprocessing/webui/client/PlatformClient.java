@@ -936,6 +936,28 @@ public class PlatformClient {
     }
 
 
+
+    public java.util.List<com.orderprocessing.webui.dto.GiftNoteView> myGiftNotes(String token) {
+        return orders.get().uri("/api/orders/me/gift-notes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.GiftNoteView storeGiftNote(String token, java.util.UUID orderId, String note) {
+        return orders.post().uri("/api/orders/me/gift-notes")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "note", note == null ? "" : note))
+                .retrieve().body(com.orderprocessing.webui.dto.GiftNoteView.class);
+    }
+
+    public java.util.List<com.orderprocessing.webui.dto.GiftNoteView> giftNotes(String token) {
+        return orders.get().uri("/api/orders/admin/gift-notes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });
