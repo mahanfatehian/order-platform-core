@@ -155,6 +155,13 @@ public class AuthenticatedPlatformClient {
     }
 
 
+
+    public java.util.List<BoxSizeView> boxSizes() { return get(client::boxSizes); }
+    public BoxSizeView storeBoxSize(java.util.UUID orderId, String boxSize) {
+        return mutate(token -> client.storeBoxSize(token, orderId, boxSize));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }
