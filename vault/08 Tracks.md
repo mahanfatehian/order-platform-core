@@ -66,6 +66,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 60 | [[Reorder point]] | An administrator stores how many available units should prompt a reorder. A price word is refused. The same number writes nothing. Reading the short list does not change quantity. |
 | 61 | [[Box size]] | Warehouse stores small, medium, or large on a packaged order. A price word is refused. The same size writes nothing. A second different size is refused. Storing or reading does not ship and does not charge. |
 | 62 | [[Warranty days]] | An administrator stores how many days a product is covered, from 0 to 365. Zero means no warranty is stated. A price word is refused. The same number writes nothing. A hidden product is not shown. Reading does not change the price or the stock. |
+| 63 | [[Gift note]] | The customer who owns a confirmed order stores one gift note. A card number is refused. The same note writes nothing. Storing or reading does not charge and does not change status. |
 
 ## Already written inside the money track
 
