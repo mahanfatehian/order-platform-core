@@ -64,6 +64,7 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 58 | [[Damage report]] | The customer who owns a delivered order reports damage once. A card number is refused. The same reason writes nothing. Reporting or reading does not refund and does not change status. |
 | 59 | [[Shift note]] | Warehouse stores one handover note for a date that is not in the future. The same note writes nothing. A card number is refused. Storing or reading does not pack, ship, or charge. |
 | 60 | [[Reorder point]] | An administrator stores how many available units should prompt a reorder. A price word is refused. The same number writes nothing. Reading the short list does not change quantity. |
+| 61 | [[Box size]] | Warehouse stores small, medium, or large on a packaged order. A price word is refused. The same size writes nothing. A second different size is refused. Storing or reading does not ship and does not charge. |
 
 ## Already written inside the money track
 
