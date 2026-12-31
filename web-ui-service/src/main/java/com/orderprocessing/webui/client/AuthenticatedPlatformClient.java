@@ -185,6 +185,13 @@ public class AuthenticatedPlatformClient {
     public java.util.List<PickupCodeView> myPickupCodes() { return get(client::myPickupCodes); }
 
 
+
+    public java.util.List<ShelfLabelView> shelfLabels() { return get(client::shelfLabels); }
+    public ShelfLabelView setShelfLabel(java.util.UUID productId, String label) {
+        return mutate(token -> client.setShelfLabel(token, productId, label));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }
