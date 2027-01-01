@@ -70,6 +70,10 @@ Do the tracks in this order. A later track may start only when the previous trac
 | 64 | [[Pickup code]] | Warehouse stores a four-digit pickup code on a packaged order. A card number is refused. The same code writes nothing. A second different code is refused. Storing or reading does not ship and does not charge. |
 | 65 | [[Shelf label]] | An administrator stores a short shelf label. A price word or a card number is refused. The same label writes nothing. A hidden product is not shown. Reading does not change the price or the stock. |
 | 66 | [[Quiet hour]] | An administrator stores the evening hour, from 16 to 21, after which delivery should not knock. A price word is refused. The same hour writes nothing. Reading does not ship and does not charge. |
+| 67 | [[Preparation days]] | An administrator stores how many days the warehouse needs before a product can leave, from 0 to 14. Zero means no preparation is promised. A price word is refused. The same number writes nothing. A hidden product is not shown. Reading does not change the price or the stock. |
+| 68 | [[Door code]] | The customer who owns a confirmed order stores one building code of 2 to 8 letters or digits. A card number is refused. The same code writes nothing. A second different code is refused. Delivery can read it. Storing or reading does not ship and does not charge. |
+| 69 | [[Open hour]] | An administrator stores the morning hour, from 7 to 11, when the warehouse starts packing. A price word is refused. The same hour writes nothing. Reading does not pack and does not charge. |
+| 70 | [[Ask-for name]] | Delivery stores one name to ask for on a shipped order. A card number is refused. The same name writes nothing. A second different name is refused. Storing or reading does not deliver and does not charge. |
 
 ## Already written inside the money track
 
