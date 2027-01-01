@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Last mile</p>
+            <h1>Door codes</h1>
+            <p>Reading a building code does not ship and does not charge. The code was stored while the order was confirmed.</p>
+        </div>
+    </header>
+    <section class="surface table-responsive" id="door-code-list">
+        <p th:if="${codes.isEmpty()}" id="door-code-empty">No door code is stored.</p>
+        <table class="table data-table" th:if="${!codes.isEmpty()}">
+            <thead><tr><th>When</th><th>Order</th><th>Status</th><th>Code</th></tr></thead>
+            <tbody>
+            <tr th:each="code : ${codes}">
+                <td th:text="${#temporals.format(code.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+                <td class="mono" th:text="${code.orderId()}">order</td>
+                <td th:text="${code.orderStatus()}">CONFIRMED</td>
+                <td th:text="${code.code()}">B12</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>

@@ -1026,6 +1026,27 @@ public class PlatformClient {
                 .retrieve().body(com.orderprocessing.webui.dto.PreparationDaysView.class);
     }
 
+    public java.util.List<com.orderprocessing.webui.dto.DoorCodeView> myDoorCodes(String token) {
+        return orders.get().uri("/api/orders/me/door-codes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.DoorCodeView storeDoorCode(String token, java.util.UUID orderId, String code) {
+        return orders.post().uri("/api/orders/me/door-codes")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "code", code == null ? "" : code))
+                .retrieve().body(com.orderprocessing.webui.dto.DoorCodeView.class);
+    }
+
+    public java.util.List<com.orderprocessing.webui.dto.DoorCodeView> doorCodes(String token) {
+        return orders.get().uri("/api/orders/delivery/door-codes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+
 
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);

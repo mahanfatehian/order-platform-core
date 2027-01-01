@@ -41,7 +41,8 @@ public final class OperatorNav {
                 link("/account/restock", "Restock", "Watching does not receive stock and does not charge."),
                 link("/account/damage", "Damage", "Filing a report does not refund the wallet."),
                 link("/account/gifts", "Gifts", "Leaving a note does not charge the wallet."),
-                link("/account/pickup", "Pickup", "Reading a code does not ship."));
+                link("/account/pickup", "Pickup", "Reading a code does not ship."),
+                link("/account/door", "Door code", "Leaving a code does not ship and does not charge."));
     }
 
     private static OperatorLink link(String path, String label, String rule) {

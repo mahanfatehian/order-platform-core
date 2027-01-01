@@ -204,6 +204,12 @@ public class AuthenticatedPlatformClient {
         return mutate(token -> client.setPreparationDays(token, productId, days));
     }
 
+    public java.util.List<DoorCodeView> myDoorCodes() { return get(client::myDoorCodes); }
+    public DoorCodeView storeDoorCode(java.util.UUID orderId, String code) {
+        return mutate(token -> client.storeDoorCode(token, orderId, code));
+    }
+    public java.util.List<DoorCodeView> doorCodes() { return get(client::doorCodes); }
+
 
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
