@@ -199,6 +199,28 @@ public class AuthenticatedPlatformClient {
     }
 
 
+    public java.util.List<PreparationDaysView> preparationDays() { return get(client::preparationDays); }
+    public PreparationDaysView setPreparationDays(java.util.UUID productId, String days) {
+        return mutate(token -> client.setPreparationDays(token, productId, days));
+    }
+
+    public java.util.List<DoorCodeView> myDoorCodes() { return get(client::myDoorCodes); }
+    public DoorCodeView storeDoorCode(java.util.UUID orderId, String code) {
+        return mutate(token -> client.storeDoorCode(token, orderId, code));
+    }
+    public java.util.List<DoorCodeView> doorCodes() { return get(client::doorCodes); }
+
+    public OpenHourView openHour() { return get(client::openHour); }
+    public OpenHourView setOpenHour(String hour) {
+        return mutate(token -> client.setOpenHour(token, hour));
+    }
+
+    public java.util.List<AskForNameView> askForNames() { return get(client::askForNames); }
+    public AskForNameView storeAskForName(java.util.UUID orderId, String name) {
+        return mutate(token -> client.storeAskForName(token, orderId, name));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }

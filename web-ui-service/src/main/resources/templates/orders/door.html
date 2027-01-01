@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/app}">
+<section layout:fragment="content">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Your orders</p>
+            <h1>Door code</h1>
+            <p>Leaving a building code does not ship the order and does not charge the wallet. A card number is refused.</p>
+        </div>
+    </header>
+    <section class="surface surface--padded">
+        <form class="row g-3" th:action="@{/account/door}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="col-md-5">
+                <label class="form-label" for="door-order">Order id</label>
+                <input id="door-order" class="form-control" name="orderId" required>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="door-code">Building code</label>
+                <input id="door-code" class="form-control" name="code" maxlength="12" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Save</button>
+            </div>
+        </form>
+    </section>
+    <section class="surface table-responsive mt-3" id="my-door-list">
+        <p th:if="${codes.isEmpty()}" id="my-door-empty">You have not stored a door code.</p>
+        <table class="table data-table" th:if="${!codes.isEmpty()}">
+            <thead><tr><th>When</th><th>Order</th><th>Status</th><th>Code</th></tr></thead>
+            <tbody>
+            <tr th:each="code : ${codes}">
+                <td th:text="${#temporals.format(code.createdAt(),'MMM d, yyyy HH:mm')}">date</td>
+                <td class="mono" th:text="${code.orderId()}">order</td>
+                <td th:text="${code.orderStatus()}">CONFIRMED</td>
+                <td th:text="${code.code()}">B12</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+</html>
