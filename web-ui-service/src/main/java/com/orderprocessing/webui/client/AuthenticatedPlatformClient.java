@@ -215,6 +215,11 @@ public class AuthenticatedPlatformClient {
         return mutate(token -> client.setOpenHour(token, hour));
     }
 
+    public java.util.List<AskForNameView> askForNames() { return get(client::askForNames); }
+    public AskForNameView storeAskForName(java.util.UUID orderId, String name) {
+        return mutate(token -> client.storeAskForName(token, orderId, name));
+    }
+
 
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));

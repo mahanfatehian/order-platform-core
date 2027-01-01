@@ -1054,6 +1054,21 @@ public class PlatformClient {
                 .retrieve().body(com.orderprocessing.webui.dto.OpenHourView.class);
     }
 
+    public java.util.List<com.orderprocessing.webui.dto.AskForNameView> askForNames(String token) {
+        return orders.get().uri("/api/orders/delivery/ask-for")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.AskForNameView storeAskForName(String token, java.util.UUID orderId, String name) {
+        return orders.post().uri("/api/orders/delivery/ask-for")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "name", name == null ? "" : name))
+                .retrieve().body(com.orderprocessing.webui.dto.AskForNameView.class);
+    }
+
+
 
     public java.util.List<com.orderprocessing.webui.dto.DoorCodeView> doorCodes(String token) {
         return orders.get().uri("/api/orders/delivery/door-codes")
