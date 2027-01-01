@@ -199,6 +199,12 @@ public class AuthenticatedPlatformClient {
     }
 
 
+    public java.util.List<PreparationDaysView> preparationDays() { return get(client::preparationDays); }
+    public PreparationDaysView setPreparationDays(java.util.UUID productId, String days) {
+        return mutate(token -> client.setPreparationDays(token, productId, days));
+    }
+
+
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));
     }
