@@ -1012,6 +1012,72 @@ public class PlatformClient {
     }
 
 
+    public java.util.List<com.orderprocessing.webui.dto.PreparationDaysView> preparationDays(String token) {
+        return store.get().uri("/api/store/admin/preparation-days")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.PreparationDaysView setPreparationDays(String token, java.util.UUID productId, String days) {
+        return store.put().uri("/api/store/admin/preparation-days")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("productId", productId, "days", days == null ? "" : days))
+                .retrieve().body(com.orderprocessing.webui.dto.PreparationDaysView.class);
+    }
+
+    public java.util.List<com.orderprocessing.webui.dto.DoorCodeView> myDoorCodes(String token) {
+        return orders.get().uri("/api/orders/me/door-codes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.DoorCodeView storeDoorCode(String token, java.util.UUID orderId, String code) {
+        return orders.post().uri("/api/orders/me/door-codes")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "code", code == null ? "" : code))
+                .retrieve().body(com.orderprocessing.webui.dto.DoorCodeView.class);
+    }
+
+    public com.orderprocessing.webui.dto.OpenHourView openHour(String token) {
+        return store.get().uri("/api/store/admin/open-hour")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(com.orderprocessing.webui.dto.OpenHourView.class);
+    }
+
+    public com.orderprocessing.webui.dto.OpenHourView setOpenHour(String token, String hour) {
+        return store.put().uri("/api/store/admin/open-hour")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("hour", hour == null ? "" : hour))
+                .retrieve().body(com.orderprocessing.webui.dto.OpenHourView.class);
+    }
+
+    public java.util.List<com.orderprocessing.webui.dto.AskForNameView> askForNames(String token) {
+        return orders.get().uri("/api/orders/delivery/ask-for")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public com.orderprocessing.webui.dto.AskForNameView storeAskForName(String token, java.util.UUID orderId, String name) {
+        return orders.post().uri("/api/orders/delivery/ask-for")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("orderId", orderId, "name", name == null ? "" : name))
+                .retrieve().body(com.orderprocessing.webui.dto.AskForNameView.class);
+    }
+
+
+
+    public java.util.List<com.orderprocessing.webui.dto.DoorCodeView> doorCodes(String token) {
+        return orders.get().uri("/api/orders/delivery/door-codes")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+
+
     private static String uri(String path, int page, int size, Map<String, String> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path).queryParam("page", page).queryParam("size", size);
         filters.forEach((key, value) -> { if (value != null && !value.isBlank()) builder.queryParam(key, value); });
