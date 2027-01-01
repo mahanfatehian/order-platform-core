@@ -1040,6 +1040,21 @@ public class PlatformClient {
                 .retrieve().body(com.orderprocessing.webui.dto.DoorCodeView.class);
     }
 
+    public com.orderprocessing.webui.dto.OpenHourView openHour(String token) {
+        return store.get().uri("/api/store/admin/open-hour")
+                .headers(headers -> bearer(headers, token)).retrieve()
+                .body(com.orderprocessing.webui.dto.OpenHourView.class);
+    }
+
+    public com.orderprocessing.webui.dto.OpenHourView setOpenHour(String token, String hour) {
+        return store.put().uri("/api/store/admin/open-hour")
+                .headers(headers -> bearer(headers, token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("hour", hour == null ? "" : hour))
+                .retrieve().body(com.orderprocessing.webui.dto.OpenHourView.class);
+    }
+
+
     public java.util.List<com.orderprocessing.webui.dto.DoorCodeView> doorCodes(String token) {
         return orders.get().uri("/api/orders/delivery/door-codes")
                 .headers(headers -> bearer(headers, token)).retrieve()

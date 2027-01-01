@@ -210,6 +210,11 @@ public class AuthenticatedPlatformClient {
     }
     public java.util.List<DoorCodeView> doorCodes() { return get(client::doorCodes); }
 
+    public OpenHourView openHour() { return get(client::openHour); }
+    public OpenHourView setOpenHour(String hour) {
+        return mutate(token -> client.setOpenHour(token, hour));
+    }
+
 
     public ClosureView addClosure(java.time.LocalDate date, String reason) {
         return mutate(t -> client.addClosure(t, date, reason));

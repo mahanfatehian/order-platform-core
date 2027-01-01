@@ -30,6 +30,7 @@ public final class OperatorNav {
                 link("/admin/shelf-labels", "Shelf labels", "Saving does not change the price."),
                 link("/admin/quiet-hour", "Quiet hour", "Reading does not ship and does not charge."),
                 link("/admin/preparation-days", "Preparation days", "Saving does not change the price or the stock."),
+                link("/admin/open-hour", "Open hour", "Reading does not pack and does not charge."),
                 link("/admin/readiness", "Readiness", "A clear count is not a launch."));
     }
 
